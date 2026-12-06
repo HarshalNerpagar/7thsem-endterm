@@ -22,7 +22,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-10-02', block: '10', topic: 'Redundant instruction elimination', skill: 'recognize',
     type: 'mcq',
-    prompt: 'In the window <code>ST a, R0</code> / <code>LD R0, a</code> (no label between them), what can be deleted?',
+    prompt: 'A peephole window holds these two instructions, with no label between them:<pre>ST a, R0      store R0 into a\nLD R0, a      load a into R0</pre>Which can be deleted?',
     options: ['The ST', 'The LD', 'Both', 'Neither'],
     answer: 1,
     why: 'After the store, R0 already holds a\'s value, so reloading it is redundant. The store must stay because memory needs the new a.',
@@ -58,7 +58,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-10-05', block: '10', topic: 'Dead code — unreachable code elimination', skill: 'recognize',
     type: 'mcq',
-    prompt: 'In <code>goto L2</code> / <code>x = 1</code> / <code>L2: ...</code>, why can <code>x = 1</code> be removed?',
+    prompt: 'In this code, why can <code>x = 1</code> be removed?<pre>    goto L2\n    x = 1\nL2: ...</pre>',
     options: [
       'x is never used later',
       'It follows an unconditional jump and has no label, so no path can reach it',
@@ -142,7 +142,7 @@ window.QUIZ_BANK.push(
       'Dead-code elimination, then constant propagation',
       'Constant propagation, then dead-code elimination',
       'Either order removes it equally',
-      'Neither, because the call is reachability-undecidable'
+      'Neither, because whether code is reachable is undecidable'
     ],
     answer: 1,
     why: 'Propagation turns the test into if (0). Only then can DCE see that the call is unreachable. This is the instructor\'s phase-ordering example.',

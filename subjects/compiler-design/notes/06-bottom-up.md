@@ -669,7 +669,7 @@ State 13: S→E2.,$
 
 ### Example 7 — Shift-reduce conflict that CLR removes: S → L = R | R [Lecture 13 pp. 22, 24, 33]
 
-**Grammar:** (1) S → L=R (2) S → R (3) L → *R (4) L → id (5) R → L. FOLLOW(R) = { =, $ } (because S ⇒ L=R ⇒ *R=R).
+**Grammar:** (1) S → L=R (2) S → R (3) L → \*R (4) L → id (5) R → L. FOLLOW(R) = { =, $ } (because S ⇒ L=R ⇒ \*R=R).
 
 **SLR:** I2 = {S → L•=R, R → L•}. The shift item gives action[2, =] = s6. The complete item R → L• gives r5 under FOLLOW(R) = { =, $ }, so action[2, =] = r5 too. **Shift-reduce conflict → no SLR parsing table**, although the grammar is unambiguous.
 
@@ -689,9 +689,9 @@ The grammar is LR(1) but not LALR(1). (SLR also fails here: FOLLOW(A) = FOLLOW(B
 
 ### Example 9 — Ambiguous E → E+E | E*E | (E) | id resolved by precedence [Lecture 13 pp. 43–47]
 
-**Grammar:** (1) E → E+E (2) E → E*E (3) E → (E) (4) E → id. FOLLOW(E) = { $, +, *, ) }.
+**Grammar:** (1) E → E+E (2) E → E\*E (3) E → (E) (4) E → id. FOLLOW(E) = { $, +, \*, ) }.
 
-I7 = {E → E+E•, E → E•+E, E → E•*E} and I8 = {E → E*E•, E → E•+E, E → E•*E} each have shift/reduce conflicts on `+` and `*`.
+I7 = {E → E+E•, E → E•+E, E → E•\*E} and I8 = {E → E\*E•, E → E•+E, E → E•\*E} each have shift/reduce conflicts on `+` and `*`.
 
 | State (just read) | Next token | Choose | Because |
 | --- | --- | --- | --- |

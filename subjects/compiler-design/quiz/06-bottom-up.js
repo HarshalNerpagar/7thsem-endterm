@@ -3,7 +3,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-06-01', block: '06', topic: 'Shift, Reduce, Accept & Error Actions', skill: 'recognize',
     type: 'mcq',
-    prompt: 'In an LR parsing table, the ACTION cell for state 5 under <code>+</code> contains <code>r6</code>. What does the parser do?',
+    prompt: 'In the SLR table for the expression grammar, rule (6) is <code>F → id</code>. The ACTION cell for state 5 under <code>+</code> contains <code>r6</code>. What does the parser do?',
     options: [
       'Push <code>+</code> and go to state 6',
       'Reduce by production number 6 (pop its right side, then push GOTO of the exposed state)',
@@ -44,7 +44,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-06-04', block: '06', topic: 'Closure operation', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Expression grammar E → E+T | T, T → T*F | F, F → (E) | id. Which set is closure({E → E + •T})?',
+    prompt: 'Expression grammar:<pre>E → E + T | T\nT → T * F | F\nF → ( E ) | id</pre>Which set is closure({E → E + •T})?',
     options: [
       'E → E+•T, T → •T*F, T → •F, F → •(E), F → •id',
       'E → E+•T, T → •T*F, T → •F',
@@ -63,7 +63,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-06-05', block: '06', topic: 'GOTO function', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Re-Mid B automaton. I9 = {M → iMe•M, T → Me•O, M → •iMeM, M → •u, O → •iT}. Which state is goto(I9, i)?',
+    prompt: 'Re-Mid Set B Q1 grammar (S, M, O, T non-terminals; i, e, u terminals):<pre>(1) S → M       (2) S → O       (3) M → i M e M\n(4) M → u       (5) O → i T     (6) T → M e O     (7) T → S</pre>In its LR(0) automaton, I4 = {M → i•MeM, O → i•T, M → •iMeM, M → •u, T → •MeO, T → •S, S → •M, S → •O, O → •iT} and I9 = {M → iMe•M, T → Me•O, M → •iMeM, M → •u, O → •iT}. Which state is goto(I9, i)?',
     options: ['I4', 'I9 (a loop)', 'I6', 'A new state I12'],
     answer: 0,
     why: 'Move the dot over i in M → •iMeM and O → •iT: kernel {M → i•MeM, O → i•T}. Its closure is exactly the item set of I4, so the arrow goes back to I4 and row 9 gets <code>s4</code> under i.',
@@ -72,7 +72,7 @@ window.QUIZ_BANK.push(
       2: 'I6 = {M → iM•eM, T → M•eO, S → M•} is reached on M from I4, not on i.',
       3: 'The resulting set equals I4 completely, so no new state is created; the printed automaton draws the arrow from I9 to I4.'
     },
-    source: 'Re-Mid Set B Q1 p. 2'
+    source: 'adapted from Re-Mid Set B Q1 automaton, p. 2'
   },
   {
     id: 'cd-06-06', block: '06', topic: 'Canonical LR(0) automaton — state construction', skill: 'explain',
@@ -110,7 +110,7 @@ window.QUIZ_BANK.push(
       2: 'The shift on e is lost, and r1 is placed under e although e ∉ FOLLOW(S).',
       3: '<code>acc</code> belongs only to I1 (S′ → S•). S → M• is an ordinary reduce, r1.'
     },
-    source: 'Re-Mid Set B Q1 pp. 1–3'
+    source: 'Re-Mid Set B Q1, row 6 of the table'
   },
   {
     id: 'cd-06-08', block: '06', topic: 'SLR(1) ACTION & SLR(1) GOTO table population', skill: 'produce',
@@ -119,7 +119,7 @@ window.QUIZ_BANK.push(
     accept: ['e,$'],
     set: true,
     why: 'SLR reduces on FOLLOW of the rule\'s left side: FOLLOW(M) = {e, $}. So r4 goes under e and $.',
-    source: 'Re-Mid Set B Q1 p. 2'
+    source: 'Re-Mid Set B Q1, row 5 of the table'
   },
   {
     id: 'cd-06-09', block: '06', topic: 'SLR(1) parse trace', skill: 'produce',
@@ -138,7 +138,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-06-10', block: '06', topic: 'LR(1) items: lookahead computation', skill: 'produce',
     type: 'mcq',
-    prompt: 'Mid-Sem A grammar: (2) S → E 2, (6) E → A. Closure of [S → •E 2, $] adds an item for E. What is its lookahead?',
+    prompt: 'Mid-Sem Set A Q1 grammar (terminals 0, 1, 2):<pre>(1) S → 0 T     (2) S → E 2     (3) S → F 1\n(4) T → E 1     (5) T → F 2     (6) E → A\n(7) F → A       (8) A → ε</pre>Closure of the LR(1) item [S → •E 2, $] adds an item for E. What is its lookahead?',
     options: ['2', '$', '1', '1/2'],
     answer: 0,
     why: 'For [A → α•Bβ, a] add [B → •γ, b] for b ∈ FIRST(βa). Here β = "2", a = $, so FIRST(2 $) = {2}: [E → •A, 2].',
@@ -147,20 +147,20 @@ window.QUIZ_BANK.push(
       2: '1 is the lookahead of [F → •A, 1], which comes from S → •F 1. Do not mix up the E and F items.',
       3: '1/2 is the lookahead of A → •, which collects from both E → •A, 2 and F → •A, 1. E alone gets only 2.'
     },
-    source: 'Mid-Sem Set A Q1 p. 2'
+    source: 'adapted from Mid-Sem Set A Q1 automaton, p. 2'
   },
   {
     id: 'cd-06-11', block: '06', topic: 'CLR(1) table construction', skill: 'produce',
     type: 'input',
-    prompt: 'Mid-Sem A (CLR). State 9 = {E → A., 2 ; F → A., 1}. Productions: (6) E → A, (7) F → A. Type the entry for ACTION[9, 1].',
+    prompt: 'Mid-Sem Set A Q1 (canonical LR(1) table). In the paper an item is written <code>production , lookahead</code>, and <code>.</code> marks how far the parser has got (the dot). <code>1/2</code> is short for two items, one with lookahead 1 and one with lookahead 2. State 9 holds two items:<pre>E → A . , 2\nF → A . , 1</pre>Productions: (6) E → A, (7) F → A. Type the entry for ACTION[9, 1].',
     accept: ['r7'],
     why: 'In CLR a complete item reduces only under its own lookahead. F → A. has lookahead 1, so r7 goes under 1 (and E → A., 2 gives r6 under 2).',
-    source: 'Mid-Sem Set A Q1 pp. 2–3'
+    source: 'Mid-Sem Set A Q1, one cell of the table'
   },
   {
     id: 'cd-06-12', block: '06', topic: 'CLR(1) table construction', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Mid-Sem A (CLR). State 0 contains <code>A → . , 1/2</code> and <code>S → . 0 T , $</code> (arrow on 0 goes to State 2). Production (8) is A → ε. What is ACTION row 0 under columns 0, 1, 2, $?',
+    prompt: 'Mid-Sem Set A Q1 (canonical LR(1) table). In the paper an item is written <code>production , lookahead</code>, and <code>.</code> marks how far the parser has got (the dot). <code>1/2</code> is short for two items, one with lookahead 1 and one with lookahead 2. State 0 contains these items, among others:<pre>S → . 0 T , $      (arrow on 0 goes to State 2)\nA → . , 1/2</pre>Production (8) is A → ε. What is ACTION row 0 under columns 0, 1, 2, $?',
     options: [
       '0: s2, 1: r8, 2: r8, $: blank',
       '0: s2, 1: blank, 2: blank, $: blank',
@@ -174,7 +174,7 @@ window.QUIZ_BANK.push(
       2: '$ is not a lookahead of A → . in State 0 (only 1/2). CLR uses lookaheads, not FOLLOW-like guessing.',
       3: '9 is GOTO[0, A], a non-terminal arrow. It goes in the GOTO table, never as a shift under a terminal.'
     },
-    source: 'Mid-Sem Set A Q1 pp. 2–3'
+    source: 'Mid-Sem Set A Q1, row 0 of the table'
   },
   {
     id: 'cd-06-13', block: '06', topic: 'LALR(1): state merging by core', skill: 'recognize',
@@ -193,12 +193,12 @@ window.QUIZ_BANK.push(
       2: 'Neither state contains a shift item. Merging can never create a new shift-reduce conflict, because shifts do not depend on lookaheads.',
       3: 'After the union, both complete items have lookaheads {1, 2}. Two reduces in one cell is a conflict.'
     },
-    source: 'Mid-Sem Set A Q1; Lecture 13 pp. 35, 38–39'
+    source: 'adapted from Mid-Sem Set A Q1 (extension, not asked); Lecture 13 pp. 35, 38–39'
   },
   {
     id: 'cd-06-14', block: '06', topic: 'Shift-reduce conflict: cause, detection & resolution', skill: 'explain',
     type: 'mcq',
-    prompt: 'Grammar (1) S → L=R (2) S → R (3) L → *R (4) L → id (5) R → L. SLR state I2 = {S → L•=R, R → L•}. Why does SLR get action[2, =] = s6 and r5?',
+    prompt: 'Grammar:<pre>(1) S → L = R\n(2) S → R\n(3) L → * R\n(4) L → id\n(5) R → L</pre>The SLR state I2 = {S → L•=R, R → L•}. Why does the SLR table get two actions, s6 and r5, in the cell ACTION[2, =]?',
     options: [
       'Because = ∈ FOLLOW(R) (S ⇒ L=R ⇒ *R=R), so SLR puts r5 under =, while S → L•=R shifts on =',
       'Because the grammar is ambiguous',
@@ -294,8 +294,8 @@ window.QUIZ_BANK.push(
     id: 'cd-06-19', block: '06', topic: 'Parser generator integration workflow', skill: 'produce',
     type: 'input',
     prompt: 'After <code>flex Expr.l</code> and <code>yacc -d Expr.y</code>, type the gcc command that builds an executable named <code>result</code>.',
-    accept: ['gcc lex.yy.c y.tab.c -o result', 'gcc y.tab.c lex.yy.c -o result', 'gcc lex.yy.c y.tab.c -o result -lm', 'gcc y.tab.c lex.yy.c -o result -lm', 'gcc -o result lex.yy.c y.tab.c', 'gcc lex.yy.c y.tab.c -lm -o result', 'gcc lex.yy.c y.tab.c -o result -ll -ly', 'cc lex.yy.c y.tab.c -o result'],
+    accept: ['gcc lex.yy.c y.tab.c -o result -lm', 'gcc lex.yy.c y.tab.c -o result', 'gcc y.tab.c lex.yy.c -o result', 'gcc -o result y.tab.c lex.yy.c', 'gcc -o result lex.yy.c y.tab.c -lm', 'gcc -o result y.tab.c lex.yy.c -lm', 'gcc y.tab.c lex.yy.c -lm -o result', 'gcc y.tab.c lex.yy.c -o result -lm', 'gcc -o result lex.yy.c y.tab.c', 'gcc lex.yy.c y.tab.c -lm -o result', 'gcc lex.yy.c y.tab.c -o result -ll -ly', 'cc lex.yy.c y.tab.c -o result'],
     why: 'flex wrote lex.yy.c (yylex) and yacc -d wrote y.tab.c (yyparse) plus y.tab.h. gcc compiles and links both C files into one program; -o names it result. Add -lm on Linux if pow() is used.',
-    source: 'Mid-Sem Set A Q2 item 5; Lec22_Lex_and_Yacc p. 16'
+    source: 'Mid-Sem Set A Q2, Test Item 5; Lec22_Lex_and_Yacc p. 16'
   }
 );

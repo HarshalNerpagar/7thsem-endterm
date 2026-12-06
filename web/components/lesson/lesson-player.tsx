@@ -239,6 +239,7 @@ export function LessonPlayer({ lesson, base, links }: LessonPlayerProps) {
           fullscreen={canFullscreen ? isFullscreen : null}
           onFullscreen={() => void toggleFullscreen()}
           navigate={navigate}
+          walkLength={walk2 ? `about ${lesson.walkTime.minutes} min · ${walk2.walk.concepts.length} concepts` : `about ${lesson.walkTime.minutes} min`}
           extra={walk2Live ? (
             <Button variant="outline" size="lg" onClick={() => setGlossaryOpen(true)} data-testid="open-glossary" aria-keyshortcuts="g">
               <BookOpenText aria-hidden="true" />Glossary

@@ -17,7 +17,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-02', block: '02', topic: 'DFA Tracing for Token Recognition', skill: 'produce',
     type: 'input',
-    prompt: 'DFA "ends in a": q0 –a→ q1, q0 –b→ q0, q1 –a→ q1, q1 –b→ q0. Start q0, accepting q1.<br>Trace <code>abab</code>. In which state does it finish? (e.g. <code>q0</code>)',
+    prompt: 'This DFA accepts strings that end in a. Start in q0; q1 is the only accepting state.' + '<table><tr><th>state</th><th>on a</th><th>on b</th></tr><tr><td>→ q0 (start)</td><td>q1</td><td>q0</td></tr><tr><td>q1 (accepting)</td><td>q1</td><td>q0</td></tr></table>' + 'Run the DFA on the input <code>abab</code>, one symbol at a time. In which state does it finish? Type the state, e.g. <code>q0</code>.',
     accept: ['q0'],
     why: 'q0 –a→ q1 –b→ q0 –a→ q1 –b→ q0. It ends in q0, which is not accepting, so abab is rejected (it ends in b).',
     source: 'Notebook §1.7 Fig. 1.2 (new string)'
@@ -63,17 +63,17 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-05', block: '02', topic: 'NFA Definition and Epsilon Transitions', skill: 'produce',
     type: 'input',
-    prompt: 'Contest 1 NFA: q1 –ε→ q2, q1 –ε→ q3, q2 –a→ q3, q3 –ε→ q2, q2 –ε→ q4, q3 –a→ q4.<br>Write ε-closure(q3) as a comma-separated set, e.g. <code>q1, q2</code>',
+    prompt: 'The Contest 1 Q2 machine (drawn as a diagram in the paper), as its list of arrows:<pre>start q1, accepting q4, alphabet {a}\nq1 –ε→ q2    q1 –ε→ q3\nq2 –a→ q3    q3 –ε→ q2\nq2 –ε→ q4    q3 –a→ q4</pre>Write ε-closure(q3) as a comma-separated set, e.g. <code>q1, q2</code>',
     accept: ['q2,q3,q4'],
     set: true,
     why: 'Start with q3 itself. q3 –ε→ q2, and q2 –ε→ q4. No more ε-arrows. So {q2, q3, q4}.',
-    source: 'Contest 1 Q2'
+    source: 'Contest 1 Q2, first step of the answer'
   },
   {
     id: 'cd-02-06', block: '02', topic: 'NFA Tracing and Acceptance', skill: 'produce',
     type: 'input',
-    prompt: 'Lecture 04 NFA (accepting q3, q4) with table: q0: a→{q0}, b→{q0,q2}, ε→{q1}; q1: b→{q2,q4}; q2: a→{q3}; q3: ε→{q4}; q4: a→{q3}.<br>Starting from {q0, q1}, read <code>b</code>. Write the new set (after move, then ε-closure), comma-separated.',
-    accept: ['q0,q1,q2,q4'],
+    prompt: 'The Lecture 04 NFA (– means no arrow):' + '<table><tr><th>state</th><th>on a</th><th>on b</th><th>on ε</th></tr><tr><td>q0</td><td>{q0}</td><td>{q0, q2}</td><td>{q1}</td></tr><tr><td>q1</td><td>–</td><td>{q2, q4}</td><td>–</td></tr><tr><td>q2</td><td>{q3}</td><td>–</td><td>–</td></tr><tr><td>q3 (accepting)</td><td>–</td><td>–</td><td>{q4}</td></tr><tr><td>q4 (accepting)</td><td>{q3}</td><td>–</td><td>–</td></tr></table>' + 'The NFA is in the set of states {q0, q1}. It reads one <code>b</code>. First follow every b-arrow (move), then add every state reachable by ε-arrows (ε-closure). Type the new set, comma-separated, e.g. <code>q0, q3</code>.',
+    accept: ['q0, q1, q2, q4'],
     set: true,
     why: 'move: q0 –b→ q0, q2; q1 –b→ q2, q4 → {q0, q2, q4}. ε-closure adds q1 (from q0) → {q0, q1, q2, q4}. It contains q4, so b is accepted.',
     source: 'Lecture 04 pp. 14–15'
@@ -100,7 +100,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-08', block: '02', topic: 'Thompson construction (base cases, union fragment, concatenation fragment, Kleene star fragment)', skill: 'recognize',
     type: 'mcq',
-    prompt: 'In her concatenation fragment N(st), how are N(s) and N(t) joined?',
+    prompt: 'In Thompson\'s construction (as drawn in Lecture 04), how is the machine for the concatenation <code>st</code>, called N(st), built from N(s) and N(t)?',
     options: [
       'A new start state with ε-arrows into both',
       'The accept state of N(s) and the start state of N(t) are merged into one state',
@@ -119,7 +119,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-09', block: '02', topic: 'Thompson construction (base cases, union fragment, concatenation fragment, Kleene star fragment)', skill: 'produce',
     type: 'input',
-    prompt: 'Her Thompson NFA for <code>(a|b)*abb</code> numbers states from 0. How many states does the finished NFA have? Type a number.',
+    prompt: 'Build the Thompson NFA for <code>(a|b)*abb</code> with the Lecture 04 rules: each symbol gets 2 states, union and star each add a new start and a new accept state, and concatenation merges the end of one piece with the start of the next. How many states does the finished NFA have? Type a number.',
     accept: ['11'],
     why: 'a: 0–1, b: 2–3, union adds 4–5, star adds 6–7, then a, b, b add 8, 9, 10 (7 is the merged junction). States 0…10 = 11. Start 6, accept 10.',
     source: 'Lecture 04 p. 10'
@@ -127,16 +127,16 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-10', block: '02', topic: 'Subset Construction (NFA → DFA)', skill: 'produce',
     type: 'input',
-    prompt: 'Contest 1 NFA (start q1, accept q4): q1 –ε→ q2, q1 –ε→ q3, q2 –a→ q3, q3 –ε→ q2, q2 –ε→ q4, q3 –a→ q4.<br>What is the DFA start state? Write the NFA states, comma-separated.',
+    prompt: 'The Contest 1 Q2 machine (drawn as a diagram in the paper), as its list of arrows:<pre>start q1, accepting q4, alphabet {a}\nq1 –ε→ q2    q1 –ε→ q3\nq2 –a→ q3    q3 –ε→ q2\nq2 –ε→ q4    q3 –a→ q4</pre>What is the DFA start state? Write the NFA states, comma-separated.',
     accept: ['q1,q2,q3,q4'],
     set: true,
     why: 'DFA start = ε-closure({q1}). q1 –ε→ q2, q3; q2 –ε→ q4. So {q1, q2, q3, q4}. It contains q4, so the start is also accepting (ε ∈ L).',
-    source: 'Contest 1 Q2'
+    source: 'Contest 1 Q2, step of the answer'
   },
   {
     id: 'cd-02-11', block: '02', topic: 'Subset Construction (NFA → DFA)', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Contest 1 Q2 asks for the language and regex of that NFA. Its DFA is 1234 –a→ 234, 234 –a→ 234, both accepting. Which answer is correct?',
+    prompt: 'Contest 1 Q2 machine:<pre>start q1, accepting q4, alphabet {a}\nq1 –ε→ q2    q1 –ε→ q3\nq2 –a→ q3    q3 –ε→ q2\nq2 –ε→ q4    q3 –a→ q4</pre>Subset construction gives the DFA <code>{q1,q2,q3,q4} –a→ {q2,q3,q4}</code> and <code>{q2,q3,q4} –a→ {q2,q3,q4}</code>, both accepting. The paper then asks for the language L and a regular expression. Which answer is correct?',
     options: [
       'L = one or more a\'s; regex a⁺',
       'L = all strings of a\'s including ε; regex a*',
@@ -150,12 +150,12 @@ window.QUIZ_BANK.push(
       2: '234 loops to itself on every a and is accepting, so odd lengths like a and aaa are accepted too.',
       3: 'aa is also accepted: 1234 –a→ 234 –a→ 234, which is accepting.'
     },
-    source: 'Contest 1 Q2'
+    source: 'Contest 1 Q2, last two parts'
   },
   {
     id: 'cd-02-12', block: '02', topic: 'Subset Construction (NFA → DFA)', skill: 'produce',
     type: 'input',
-    prompt: 'Lecture 04 subset table. DFA state 0124 = {q0, q1, q2, q4}. NFA moves on a: q0→q0, q2→q3, q4→q3 (q1 has no a). ε: q0→q1, q3→q4.<br>Which DFA state does 0124 go to on <code>a</code>? Write it in her digit style, e.g. <code>01</code>.',
+    prompt: 'Subset construction on the Lecture 04 NFA. A DFA state is written as the digits of the NFA states it holds, so 0124 means {q0, q1, q2, q4}. The NFA arrows you need (– means no arrow):' + '<table><tr><th>NFA state</th><th>on a</th><th>on ε</th></tr><tr><td>q0</td><td>q0</td><td>q1</td></tr><tr><td>q1</td><td>–</td><td>–</td></tr><tr><td>q2</td><td>q3</td><td>–</td></tr><tr><td>q3</td><td>–</td><td>q4</td></tr><tr><td>q4</td><td>q3</td><td>–</td></tr></table>' + 'Which DFA state does 0124 go to on <code>a</code>? Take every a-arrow, then the ε-closure. Write it in the same digit style, e.g. <code>01</code>.',
     accept: ['0134', '{q0,q1,q3,q4}', 'q0,q1,q3,q4', '{0,1,3,4}'],
     why: 'move(0124, a) = {q0, q3}. ε-closure adds q1 (from q0) and q4 (from q3) → {q0, q1, q3, q4} = 0134. It contains q3/q4, so it is accepting (+).',
     source: 'Lecture 04 p. 15'
@@ -163,12 +163,12 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-13', block: '02', topic: 'Subset Construction (NFA → DFA)', skill: 'explain',
     type: 'mcq',
-    prompt: 'In her handwritten DFA table, state 34 = {q3, q4} has no move on b. What should you write in that cell?',
+    prompt: 'You are filling a DFA table by subset construction (the Lecture 04 handout example, whose DFA start state is 0123). DFA state 34 = {q3, q4}, and neither q3 nor q4 has an arrow on b. What do you write in the cell for 34 on b?',
     options: [
       'Leave it blank; the string is still accepted',
       '34 — stay in the same state',
       '∅ — a dead state, which goes to ∅ on every symbol',
-      'The start state 0123'
+      '0123, the start state'
     ],
     answer: 2,
     why: 'An empty move gives the empty set. She writes ∅ and draws it with an a, b self-loop; it is non-accepting, so any string reaching it is rejected.',
@@ -182,7 +182,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-14', block: '02', topic: 'DFA minimization', skill: 'recognize',
     type: 'mcq',
-    prompt: 'DFA (start 1, accepting {2}): 1 –a→ 2, 1 –b→ 3, 2 –a→ 2, 2 –b→ 3, 3 –a→ 2, 3 –b→ 3. What is the first partition, and does it split?',
+    prompt: 'Minimize this DFA. Start 1; the only accepting state is 2.' + '<table><tr><th>state</th><th>on a</th><th>on b</th></tr><tr><td>→ 1 (start)</td><td>2</td><td>3</td></tr><tr><td>2 (accepting)</td><td>2</td><td>3</td></tr><tr><td>3</td><td>2</td><td>3</td></tr></table>' + 'What is the first partition of the states into groups, and does any group split?',
     options: [
       'G₁ = {1}, G₂ = {2, 3}; G₂ splits',
       'G₁ = {2}, G₂ = {1, 3}; G₂ cannot be split, so 1 and 3 merge',
@@ -201,7 +201,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-15', block: '02', topic: 'DFA minimization', skill: 'produce',
     type: 'input',
-    prompt: 'Minimize (start 1, accepting {4}):<br><table><tr><th>state</th><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>2</td><td>2</td><td>3</td></tr><tr><td>3</td><td>4</td><td>3</td></tr><tr><td>4</td><td>2</td><td>3</td></tr></table>How many states does the minimized DFA have?',
+    prompt: 'Minimize this DFA. Start 1; the only accepting state is 4.<table><tr><th>state</th><th>on a</th><th>on b</th></tr><tr><td>→ 1 (start)</td><td>2</td><td>3</td></tr><tr><td>2</td><td>2</td><td>3</td></tr><tr><td>3</td><td>4</td><td>3</td></tr><tr><td>4 (accepting)</td><td>2</td><td>3</td></tr></table>How many states does the minimized DFA have? Type a number.',
     accept: ['3'],
     why: '{1,2,3} {4} → state 3 goes to {4} on a while 1 and 2 go to {1,2,3}, so split: {1,2} {3} {4}. 1 and 2 both go a→{1,2}, b→{3}: no further split. 3 states.',
     source: 'Lecture 04 p. 21'
@@ -209,7 +209,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-02-16', block: '02', topic: 'Manual scanner state machine layout', skill: 'explain',
     type: 'mcq',
-    prompt: 'In her combined scanner the input is <code>&gt;1</code>. The scanner is in SEEN_GT and reads <code>1</code>. What happens?',
+    prompt: 'A hand-written scanner recognises <code>&gt;</code> (token GT) and <code>&gt;=</code> (token GE). After it consumes <code>&gt;</code> it is in state SEEN_GT, meaning "I have seen &gt; and must check the next character". The input is <code>&gt;1</code>, so the next character is <code>1</code>. What happens?',
     options: [
       'consume 1, emit GE',
       'emit GT, do NOT consume 1 (retract), go back to START',

@@ -10,10 +10,12 @@ import { fileURLToPath } from "node:url";
 import { accepts, runDfa } from "./fa.ts";
 import { lex, tokenText } from "./lexer.ts";
 import { parseInline } from "./markup.ts";
-import { flatScenes, layoutTree } from "./model.ts";
+import { fitTable, flatScenes, layoutTree, stackWidth, TABLE_BOX, wrapLines } from "./model.ts";
 import { compileRegex, RegexError, testInput } from "./regex.ts";
+import { stackTop, tokenizeInput } from "./trace.ts";
 import { parseWalk, WalkError } from "./schema.ts";
 import { initialState, revealFrames, stateAt } from "./stage-state.ts";
+import type { AnalysisOk, GrammarEngine } from "../grammar-engine.d.ts";
 import type { Move, Walk } from "./types.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +27,7 @@ test("the fixture is valid and covers every scene kind, move, stage and widget",
   const kinds = new Set(scenes.map((s) => s.kind));
   for (const k of ["why", "picture", "build", "name", "watchout", "try", "check", "recap", "exam"]) assert.ok(kinds.has(k as never), `scene kind ${k}`);
   const moves = new Set(scenes.flatMap((s) => s.reveals.flatMap((r) => (r.moves ?? []).map((m) => m.do))));
-  for (const m of ["appear", "dim", "undim", "mark", "unmark", "hide", "group", "fly", "trace", "arrow", "set"]) assert.ok(moves.has(m as Move["do"]), `move ${m}`);
+  for (const m of ["appear", "dim", "undim", "mark", "unmark", "hide", "group", "fly", "trace", "active", "arrow", "set", "copy", "tone", "push", "pop"]) assert.ok(moves.has(m as Move["do"]), `move ${m}`);
   const stages = new Set(scenes.map((s) => s.stage.kind));
   for (const k of ["elements", "automaton", "table", "tree"]) assert.ok(stages.has(k as never), `stage ${k}`);
   const widgets = new Set(scenes.flatMap((s) => (s.widget ? [s.widget.kind] : [])));
@@ -98,6 +100,32 @@ test("automaton trace lights the edge, then moves the state and reads the tape",
   assert.ok(reduced.every((f) => f.ms === 140));
 });
 
+test("active sets the NFA's current set on automaton stages only, and [] clears it", () => {
+  const { walk } = parseWalk(fixtureRaw, "fixture");
+  const exam = walk.concepts.flatMap((c) => c.scenes).find((s) => s.id === "fa-exam")!;
+  assert.deepEqual(initialState(exam.stage, walk.data).trace.active, []);
+  assert.deepEqual(stateAt(exam, 1, walk.data).trace.active, ["q0", "q1"]);
+  assert.deepEqual(stateAt(exam, 2, walk.data).trace.active, []);
+  // timed frames end where stateAt ends
+  const frames = revealFrames(stateAt(exam, 0, walk.data), exam.reveals[1]!.moves, exam.stage, walk.data, false);
+  assert.deepEqual(frames.at(-1)!.state, stateAt(exam, 1, walk.data));
+
+  const withMove = (move: unknown, sceneId: string) => {
+    const bad = structuredClone(fixtureRaw) as Walk;
+    const scene = bad.concepts.flatMap((c) => c.scenes).find((s) => s.id === sceneId)!;
+    scene.reveals[0]!.moves = [move as Move];
+    return bad;
+  };
+  const problems = (raw: unknown) => {
+    try { parseWalk(raw, "bad"); return []; } catch (error) { assert.ok(error instanceof WalkError); return error.problems; }
+  };
+  assert.ok(problems(withMove({ do: "active", ids: ["q9"] }, "fa-exam")).some((p) => p.includes(`"q9" is not a state of machine "abb"`)));
+  assert.ok(problems(withMove({ do: "active", ids: ["q0->q1"] }, "fa-exam")).some((p) => p.includes("is not a state")), "edges are not states");
+  assert.ok(problems(withMove({ do: "active", ids: ["q0", "q0"] }, "fa-exam")).some((p) => p.includes("listed twice")));
+  assert.ok(problems(withMove({ do: "active", ids: ["c0"] }, "tok-build")).some((p) => p.includes("active works on an automaton stage only")));
+  assert.deepEqual(problems(withMove({ do: "active", ids: [] }, "fa-exam")), []);
+});
+
 test("markup: marks, code inside marks, unclosed markers", () => {
   assert.deepEqual(parseInline("a **lexeme** b"), [
     { t: "text", text: "a " }, { t: "mark", kind: "term", children: [{ t: "text", text: "lexeme" }], raw: "lexeme" }, { t: "text", text: " b" },
@@ -156,4 +184,135 @@ test("tree layout keeps parents over children", () => {
   const nodes = layoutTree({ label: "|", children: [{ label: "a" }, { label: "b" }] });
   assert.equal(nodes[0]!.x, (nodes[1]!.x + nodes[2]!.x) / 2);
   assert.ok(nodes[1]!.y > nodes[0]!.y);
+});
+
+// ---------------------------------------------------------------- engine 2 features
+
+const sceneOf = (walk: Walk, id: string) => walk.concepts.flatMap((c) => c.scenes).find((s) => s.id === id)!;
+
+test("every walk.json in lessons/ still validates", () => {
+  const lessons = path.join(here, "..", "..", "..", "lessons");
+  for (const dir of fs.readdirSync(lessons)) {
+    const file = path.join(lessons, dir, "walk.json");
+    if (!fs.existsSync(file)) continue;
+    const side = path.join(lessons, dir, "walk-data.json");
+    parseWalk(JSON.parse(fs.readFileSync(file, "utf8")), dir, fs.existsSync(side) ? JSON.parse(fs.readFileSync(side, "utf8")) : undefined);
+  }
+});
+
+test("table fit: small tables stay classic; LL(1) 5×6 and SLR 12×9 fit without scaling", () => {
+  const { walk } = parseWalk(fixtureRaw, "fixture");
+  const t = walk.data!.tables!;
+  assert.deepEqual(fitTable(t["delta"]!), { mode: "classic" });
+  const ll = fitTable(t["ll1"]!, { reason: true });
+  assert.equal(ll.mode, "fit");
+  if (ll.mode === "fit") {
+    assert.ok(ll.font >= TABLE_BOX.minFont && ll.font < 32, `LL(1) font ${ll.font}`);
+    assert.equal(ll.overflow, false);
+    assert.ok(ll.width <= TABLE_BOX.w);
+  }
+  const slr = fitTable(t["slr"]!, { reason: true });
+  assert.equal(slr.mode, "fit");
+  if (slr.mode === "fit") {
+    assert.equal(slr.overflow, false, `SLR ${slr.width}×${slr.height} at ${slr.font}`);
+    assert.ok(slr.height <= TABLE_BOX.h - TABLE_BOX.reasonH);
+    assert.ok(slr.font >= TABLE_BOX.minFont);
+  }
+  const wrap = fitTable(t["wrap"]!, { reason: true });
+  assert.ok(wrap.mode === "fit" && wrap.font === TABLE_BOX.minFont && wrap.caps.some((c) => c !== null) && !wrap.overflow, JSON.stringify(wrap));
+  assert.equal(wrapLines("E′ → + T E′", 6), 2);
+  assert.equal(wrapLines("a\nb", null), 2);
+});
+
+test("schema: group spans must cover the columns; table stage ids include groups and reason", () => {
+  const bad = structuredClone(fixtureRaw) as Walk;
+  bad.data!.tables!["slr"]!.groups = [{ label: "ACTION", span: 6 }, { label: "GOTO", span: 2 }];
+  assert.throws(() => parseWalk(bad, "bad"), /group spans add up to 8 for 9 columns/);
+  const { walk } = parseWalk(fixtureRaw, "fixture");
+  const s = stateAt(sceneOf(walk, "e2-ll1"), -1, walk.data);
+  assert.equal(s.items["F:("]!.dim, true, "stage.dimmed");
+  assert.ok(s.items["reason"]);
+  const after = stateAt(sceneOf(walk, "e2-ll1"), 1, walk.data);
+  assert.equal(after.items["T′:*"]!.tone, "trap");
+  assert.match(after.items["reason"]!.text!, /conflict/);
+});
+
+test("copy leaves the original and lands the duplicate; tone and dimmed", () => {
+  const { walk } = parseWalk(fixtureRaw, "fixture");
+  const scene = sceneOf(walk, "e2-elements");
+  const s0 = stateAt(scene, -1, walk.data);
+  assert.equal(s0.items["faded"]!.dim, true, "dimmed: true starts at 40%");
+  const s1 = stateAt(scene, 0, walk.data);
+  assert.deepEqual([s1.items["plus-copy"]!.x, s1.items["plus-copy"]!.y], [500, 160]);
+  assert.equal(s1.items["plus-copy"]!.copyOf, "src-plus");
+  assert.equal(s1.items["src-plus"]!.x, undefined, "the original stays put");
+  assert.equal(s1.items["slot-a"]!.hidden, true);
+  const s2 = stateAt(scene, 1, walk.data);
+  assert.deepEqual([s2.items["plus-2"]!.x, s2.items["plus-2"]!.y], [800, 270]);
+  assert.equal(s2.items["plus-copy"]!.tone, "trap");
+  // the copy starts on the source, then flies (two frames)
+  const frames = revealFrames(s0, scene.reveals[0]!.moves, scene.stage, walk.data, false);
+  assert.deepEqual([frames[0]!.state.items["plus-copy"]!.x, frames[0]!.state.items["plus-copy"]!.y], [200, 160]);
+});
+
+test("stack: push slides chips on the right, pop takes them off the top", () => {
+  const { walk } = parseWalk(fixtureRaw, "fixture");
+  const scene = sceneOf(walk, "e2-elements");
+  const s0 = stateAt(scene, -1, walk.data);
+  assert.deepEqual(s0.items["stk"]!.chips, ["stk:0", "stk:1"]);
+  assert.equal(s0.items["stk:1"]!.text, "E");
+  const s2 = stateAt(scene, 2, walk.data);
+  assert.deepEqual(s2.items["stk"]!.chips!.map((c) => s2.items[c]!.text), ["$", "E′", "T"]);
+  assert.deepEqual(s2.items["stk"]!.chips, ["stk:0", "stk:2", "stk-T"]);
+  assert.equal(s2.items["stk-T"]!.tone, "look");
+  const s3 = stateAt(scene, 3, walk.data);
+  assert.deepEqual(s3.items["stk"]!.chips, ["stk:0"]);
+  assert.equal(s3.items["stk:0"]!.mark, true);
+  for (const reduced of [false, true]) {
+    const f = revealFrames(s2, scene.reveals[3]!.moves, scene.stage, walk.data, reduced);
+    assert.deepEqual(f.at(-1)!.state, s3);
+  }
+  assert.ok(stackWidth(["$", "E′", "T"]) < 520);
+  // push/pop must name a stack element; moves may name ids that copy/push create
+  const bad = structuredClone(fixtureRaw) as Walk;
+  sceneOf(bad, "e2-elements").reveals[2]!.moves!.push({ do: "pop", stack: "src-plus" });
+  assert.throws(() => parseWalk(bad, "bad"), /"src-plus" is not a stack element/);
+  const bad2 = structuredClone(fixtureRaw) as Walk;
+  sceneOf(bad2, "e2-ll1").reveals[0]!.moves!.push({ do: "copy", id: "E:id", to: "E:(", as: "x" });
+  assert.throws(() => parseWalk(bad2, "bad2"), /copy works on an elements stage only/);
+});
+
+test("grammar trace widget: fields validate; input tokenising", () => {
+  const { walk } = parseWalk(fixtureRaw, "fixture");
+  const w = sceneOf(walk, "e2-try-slr").widget!;
+  assert.ok(w.kind === "grammar" && w.tab === "trace" && w.parser === "slr");
+  const bad = structuredClone(fixtureRaw) as Record<string, unknown>;
+  const scene = sceneOf(bad as unknown as Walk, "e2-try-slr");
+  (scene.widget as { parser: string }).parser = "lr0";
+  assert.throws(() => parseWalk(bad, "bad"), /parser/);
+  const terms = ["+", "*", "(", ")", "id"];
+  assert.deepEqual(tokenizeInput("id*id+id", terms), ["id", "*", "id", "+", "id"]);
+  assert.deepEqual(tokenizeInput("id + ( id ) $", terms), ["id", "+", "(", "id", ")"]);
+  assert.deepEqual(tokenizeInput("id#", terms), ["id", "#"]);
+  assert.deepEqual(tokenizeInput("  ", terms), []);
+  assert.equal(stackTop("$ E' T"), "T");
+  assert.equal(stackTop("0 id 5"), "5");
+});
+
+test("grammar engine traces match the instructor's tables (stack top on the right)", () => {
+  const box = { window: {} as { GrammarEngine?: GrammarEngine } };
+  new Function("window", fs.readFileSync(path.join(here, "..", "..", "..", "assets", "grammar-engine.js"), "utf8"))(box.window);
+  const E = box.window.GrammarEngine!;
+  const ll = E.analyse("E -> T E'\nE' -> + T E' | ε\nT -> F T'\nT' -> * F T' | ε\nF -> ( E ) | id") as AnalysisOk;
+  assert.equal(ll.errors.length, 0);
+  const rows = E.ll1Trace(ll.g, ll.ll, "id + id * id");
+  assert.equal(rows[0]!.stack, "$ E");
+  assert.equal(rows[1]!.stack, "$ E' T", "after E → T E′ the top (right) is T");
+  assert.equal(rows.at(-1)!.kind, "acc");
+  const lr = E.analyse("E -> E + T | T\nT -> T * F | F\nF -> ( E ) | id") as AnalysisOk;
+  assert.equal(lr.errors.length, 0);
+  assert.equal(lr.lr0.states.length, 12);
+  const t = E.lrTrace(lr.g, lr.lr0, lr.slr, tokenizeInput("id*id+id", lr.g.terminals).join(" "));
+  assert.equal(t[0]!.action, "shift id, go to 5");
+  assert.equal(t.at(-1)!.kind, "acc");
 });

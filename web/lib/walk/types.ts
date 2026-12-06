@@ -11,11 +11,16 @@ export const SCENE_KINDS: readonly SceneKind[] = ["why", "picture", "build", "na
 
 export type Tone = "ink" | "look" | "reason" | "trap" | "exam" | "muted";
 
-export type ElType = "text" | "code" | "chip" | "box" | "slot" | "label" | "char";
+export type ElType = "text" | "code" | "chip" | "box" | "slot" | "label" | "char" | "stack";
+
+export const TONES: readonly Tone[] = ["ink", "look", "reason", "trap", "exam", "muted"];
 
 /**
  * One element on an `elements` stage. Coordinates are in a 1000×600 box.
  * (x, y) is the element's CENTRE; `w` overrides its default width (see elSize in model.ts).
+ * A `stack` element (EXTENSION) is a fixed-width tray of chips, bottom on the left and top
+ * on the right; `text` holds its starting chips separated by spaces ("$ E"), with ids
+ * `<id>:0`, `<id>:1`, ... `push` and `pop` moves change it.
  */
 export interface El {
   id: string;
@@ -26,6 +31,8 @@ export interface El {
   w?: number;
   tone?: Tone;
   hidden?: boolean;
+  /** EXTENSION: starts at 40% opacity (as after a `dim` move). */
+  dimmed?: boolean;
 }
 
 /** A finite automaton named by `ref` (EXTENSION: §7 names refs but does not define them). */
@@ -47,6 +54,11 @@ export interface Table {
   split?: number;
   /** Header of the row-head column (default ""). */
   corner?: string;
+  /**
+   * EXTENSION: a header row above the column heads, e.g. [{label:"ACTION",span:6},{label:"GOTO",span:3}].
+   * Spans must add up to cols.length. A heavier rule is drawn between groups. Ids `group:<label>`.
+   */
+  groups?: { label: string; span: number }[];
 }
 
 /** A tree named by `ref` (EXTENSION). Node ids default to their path: "n", "n.0", "n.0.1", ... */
@@ -75,17 +87,37 @@ export type Stage =
       input?: string;
       /** EXTENSION: state or edge ids hidden until an `appear` move. */
       hidden?: string[];
+      /** EXTENSION: ids that start at 40% opacity. */
+      dimmed?: string[];
     }
-  | { kind: "table"; ref: string; hidden?: string[] }
-  | { kind: "tree"; ref: string; hidden?: string[] };
+  | {
+      kind: "table";
+      ref: string;
+      hidden?: string[];
+      /** EXTENSION: ids that start at 40% opacity. */
+      dimmed?: string[];
+      /** EXTENSION: one line under the table (markdown-lite marks allowed). Id `reason`, so `set` can change it. */
+      reason?: string;
+    }
+  | { kind: "tree"; ref: string; hidden?: string[]; dimmed?: string[] };
 
 export type Move =
   | { do: "appear" | "dim" | "undim" | "mark" | "unmark" | "hide"; ids: string[] }
   | { do: "group"; ids: string[]; into: string }
   | { do: "fly"; id: string; to: string }
   | { do: "trace"; path: string[] }
+  /** Automaton only: sets the whole current set of states (NFA); each gets the teal fill. `[]` clears it. */
+  | { do: "active"; ids: string[] }
   | { do: "arrow"; from: string; to: string; label?: string }
-  | { do: "set"; id: string; text: string };
+  | { do: "set"; id: string; text: string }
+  /** EXTENSION (elements stage): a duplicate of `id` flies to slot/element `to` (or a [x, y] point) as new element `as`. */
+  | { do: "copy"; id: string; to: string | [number, number]; as: string }
+  /** EXTENSION: change tones mid-scene (200 ms colour transition). Elements, table and tree stages. */
+  | { do: "tone"; ids: string[]; tone: Tone }
+  /** EXTENSION: a chip slides onto the right (top) end of a `stack` element. Default id `<stack>:<n>`. */
+  | { do: "push"; stack: string; text: string; id?: string }
+  /** EXTENSION: the top `count` chips (default 1) slide off the right end of a `stack` element. */
+  | { do: "pop"; stack: string; count?: number };
 
 export interface Reveal {
   /** markdown-lite: **term**, ==look==, ++reason++, !!trap!!, [[exam]], `code` */
@@ -108,7 +140,18 @@ export type Widget =
   | { kind: "tokenizer"; start: string }
   | { kind: "regex"; pattern: string; tests: string[] }
   | { kind: "dfa"; ref: string; start: string }
-  | { kind: "grammar"; ref: string; tab: string };
+  | {
+      kind: "grammar";
+      ref: string;
+      /** "ff" FIRST/FOLLOW, "ll1" LL(1) table, "trace" (EXTENSION) step a parse row by row. */
+      tab: string;
+      /** EXTENSION (tab "trace"): which parser runs the trace. Default "ll1". */
+      parser?: Parser;
+      /** EXTENSION (tab "trace"): the starting input string, e.g. "id + id * id". */
+      input?: string;
+    };
+
+export type Parser = "ll1" | "slr" | "clr" | "lalr";
 
 export interface Scene {
   id: string;

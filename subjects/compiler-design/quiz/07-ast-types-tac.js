@@ -76,7 +76,7 @@ window.QUIZ_BANK.push(
       1: 'Converting real → int is narrowing and loses information; widening goes int → real.',
       3: 'Mixed int and real gives real, not int.'
     },
-    source: 'Lecture 18 p. 6; Contest 2 Set B Section C (D → 1)'
+    source: 'Lecture 18 p. 6 (related: Contest 2 Set B Section C, row D)'
   },
   {
     id: 'cd-07-07', block: '07', topic: 'Typing rules for arithmetic expressions, Boolean expressions, assignments', skill: 'explain',
@@ -95,7 +95,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-07-08', block: '07', topic: 'TAC instruction format', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Which three-address code implementation uses only three fields (op, arg1, arg2) and refers to intermediate results by their instruction position rather than explicit temporary names?',
+    prompt: 'Which three-address code implementation uses only three fields (op, arg1, arg2) and refers to intermediate results by their instruction position rather than using explicit temporary names?',
     options: ['Quadruples', 'Triples', 'Syntax trees', 'Postfix notation'],
     answer: 1,
     why: 'Triples drop the result field; a result is named by its position, e.g. (0) means "the result of instruction 0".',
@@ -104,7 +104,7 @@ window.QUIZ_BANK.push(
       2: 'A syntax tree is a tree IR, not a field-based TAC implementation.',
       3: 'Postfix notation is a flat operator string (x y 2 - +), not a table of op/arg fields.'
     },
-    source: 'Contest 2 Set A Q3; Lecture 19 p. 13'
+    source: 'Contest 2 Set A Section A Q3; Lecture 19 p. 13'
   },
   {
     id: 'cd-07-09', block: '07', topic: 'TAC operand types: names, constants, temporaries', skill: 'recognize',
@@ -118,7 +118,7 @@ window.QUIZ_BANK.push(
       2: 'Constants are one of the three allowed address kinds (e.g. t1 = y * 2).',
       3: 'Names and constants may appear on the right too, as in t1 = y * 2.'
     },
-    source: 'Lecture 19 p. 9; Contest 2 Set B Q1'
+    source: 'Lecture 19 p. 9 (related: Contest 2 Set B Section A Q1)'
   },
   {
     id: 'cd-07-10', block: '07', topic: 'Arithmetic and copy, Relational and logical TAC instructions', skill: 'recognize',
@@ -154,7 +154,7 @@ window.QUIZ_BANK.push(
       2: 'a * c multiplies the wrong operands; the product is b * c.',
       3: 'a + c groups operands that are not added in the source.'
     },
-    source: 'Contest 2 Set A Q9'
+    source: 'Contest 2 Set A Section A Q9'
   },
   {
     id: 'cd-07-13', block: '07', topic: 'Basic block leader identification rules', skill: 'produce',

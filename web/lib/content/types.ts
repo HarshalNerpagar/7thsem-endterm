@@ -3,6 +3,7 @@
 // Owned by P1. Later packages import these; extend rather than rename.
 
 import type { Walk } from "../walk/types.ts";
+import type { WalkTime } from "./walk-time.ts";
 
 export type Priority = "top" | "high" | "core";
 
@@ -144,6 +145,8 @@ export interface Lesson {
   video?: { src: string; poster: string };
   /** Walkthrough v2 (lessons/<folder>/walk.json), validated at build time. The walkthrough uses it when present. */
   walk?: Walk;
+  /** Expected walkthrough time (lib/content/walk-time.ts): of `walk` when present, else of the classic steps. */
+  walkTime: WalkTime;
 }
 
 export interface PaperQuestion {

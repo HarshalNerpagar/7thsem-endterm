@@ -10,15 +10,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { AnalysisOk, GrammarEngine } from "@/lib/grammar-engine";
+import type { AnalysisOk, GrammarEngine, TraceRow } from "@/lib/grammar-engine";
 import { alphabet, transition } from "@/lib/walk/fa";
 import { lex, tokenText } from "@/lib/walk/lexer";
 import { machineLayout } from "@/lib/walk/model";
 import { compileRegex, RegexError, testInput } from "@/lib/walk/regex";
-import type { Machine, Widget, WalkData } from "@/lib/walk/types";
+import { PARSER_LABEL, stackTop, tokenizeInput } from "@/lib/walk/trace";
+import type { Machine, Parser, Widget, WalkData } from "@/lib/walk/types";
 import { cn } from "@/lib/utils";
 
-import { FirstFollowPanel, LL1Panel } from "@/components/lab/panels";
+import { FirstFollowPanel, LL1Panel, traceRows } from "@/components/lab/panels";
 
 import { AutomatonView } from "./stage-automaton";
 import { ScaledBox } from "./stage-view";
@@ -316,6 +317,127 @@ export function GrammarWidget({ grammar: initial, tab }: { grammar: string; tab:
   );
 }
 
+// ---------------------------------------------------------------- grammar: trace
+
+const prod = (lhs: string, rhs: string[]) => `${lhs} → ${rhs.join(" ") || "ε"}`;
+
+/**
+ * Step a parse of the learner's own input, row by row: Stack | Input | Action, with the
+ * stack top on the RIGHT (the instructor's notation). LL(1) uses ll1Trace, SLR/CLR/LALR
+ * use lrTrace from assets/grammar-engine.js.
+ */
+export function GrammarTraceWidget({ grammar, parser, start }: { grammar: string; parser: Parser; start: string }) {
+  const { engine, failed } = useEngine();
+  const reduced = useReducedMotion();
+  const [input, setInput] = useState(start);
+  const [shown, setShown] = useState(1);
+  const [running, setRunning] = useState(false);
+  const timers = useRef<number[]>([]);
+  const stop = () => { for (const t of timers.current) window.clearTimeout(t); timers.current = []; setRunning(false); };
+  useEffect(() => () => { for (const t of timers.current) window.clearTimeout(t); }, []);
+
+  const result = useMemo(() => (engine ? engine.analyse(grammar) : null), [engine, grammar]);
+  const ok = result && !result.errors.length ? (result as AnalysisOk) : null;
+  const tokens = useMemo(() => (ok ? tokenizeInput(input, ok.g.terminals) : []), [ok, input]);
+  const rows: TraceRow[] = useMemo(() => (engine && ok ? traceRows(engine, ok, parser, tokens.join(" ")) : []), [engine, ok, parser, tokens]);
+  const visible = Math.min(shown, rows.length);
+  const done = visible >= rows.length;
+  const last = rows[visible - 1];
+  const verdict = done && last ? (last.kind === "acc" ? "accept" : last.kind === "error" ? "error" : null) : null;
+  const tableEnd = useRef<HTMLTableRowElement>(null);
+  useEffect(() => { tableEnd.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); }, [visible, reduced]);
+
+  const restart = (next?: string) => { stop(); setShown(1); if (next !== undefined) setInput(next); };
+  const runAll = () => {
+    stop();
+    if (reduced) { setShown(rows.length); return; }
+    setRunning(true);
+    for (let i = visible + 1; i <= rows.length; i++) {
+      timers.current.push(window.setTimeout(() => { setShown(i); if (i === rows.length) setRunning(false); }, (i - visible) * 320));
+    }
+  };
+
+  const lr = parser !== "ll1";
+  return (
+    <Shell title={`${PARSER_LABEL[parser]} trace`} onReset={() => restart(start)}>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="min-w-[12rem] flex-1 space-y-2">
+          <span className={LABEL}>Your input (spaces between tokens, or none)</span>
+          <Input value={input} onChange={(e) => restart(e.target.value)} spellCheck={false} autoCapitalize="off" autoComplete="off"
+            className={BIG_INPUT} data-testid="trace-input" />
+        </label>
+        <Button variant="outline" className="h-14 px-4 text-[17px]" onClick={() => setShown(visible + 1)} disabled={running || done || !rows.length} data-testid="trace-step">
+          <StepForward aria-hidden="true" />Step
+        </Button>
+        <Button variant="outline" className="h-14 px-4 text-[17px]" onClick={runAll} disabled={running || done || !rows.length} data-testid="trace-run">
+          <FastForward aria-hidden="true" />Run to end
+        </Button>
+        <Button variant="ghost" className="h-14 px-3 text-[17px] text-muted-foreground" onClick={() => restart()} disabled={visible <= 1 && !running} data-testid="trace-restart">
+          <RotateCcw aria-hidden="true" />Restart
+        </Button>
+      </div>
+      {failed && <p className="text-trap">The grammar engine did not load.</p>}
+      {!engine && !failed && <p className="text-muted-foreground" role="status">Loading the grammar engine…</p>}
+      {result && result.errors.length > 0 && <ul className="space-y-1 text-trap">{result.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+      {ok && (
+        <>
+          <p className="text-muted-foreground">
+            Tokens: <span className="font-mono text-foreground" data-testid="trace-tokens">{[...tokens, "$"].join(" ")}</span>
+            {" · "}stack top on the <b className="text-foreground">right</b>
+          </p>
+          {lr && (
+            <ol className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[18px]" aria-label="Numbered rules" data-testid="trace-rules">
+              {ok.g.prods.map((p, i) => <li key={i} className="whitespace-nowrap"><span className="text-muted-foreground">r{i + 1}</span> {prod(p.lhs, p.rhs)}</li>)}
+            </ol>
+          )}
+          <div className="min-h-0 overflow-y-auto rounded-lg border border-border">
+            <table className="w-full font-mono text-[20px]" data-testid="trace-table" data-parser={parser}>
+              <thead className="sticky top-0 bg-card">
+                <tr className="text-left">
+                  <th className={cn(LABEL, "px-3 py-2")}>#</th>
+                  <th className={cn(LABEL, "px-3 py-2")}>Stack</th>
+                  <th className={cn(LABEL, "px-3 py-2 text-right")}>Input</th>
+                  <th className={cn(LABEL, "px-3 py-2")}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(0, visible).map((r, i) => {
+                  const now = i === visible - 1;
+                  const top = stackTop(r.stack);
+                  const below = r.stack.slice(0, r.stack.length - top.length);
+                  return (
+                    <tr key={i} ref={now ? tableEnd : undefined} data-kind={r.kind} data-now={now || undefined}
+                      className={cn("border-t border-border transition-colors duration-200", now && "bg-focus-mark")}>
+                      <td className="px-3 py-1.5 text-muted-foreground tabular-nums">{i + 1}</td>
+                      <td className="px-3 py-1.5 whitespace-pre" data-testid="trace-stack">
+                        {below}<span className={cn("rounded-[4px] px-1", now && "bg-focus-mark text-focus shadow-[inset_0_-2px_0_var(--focus-border)]")}>{top}</span>
+                      </td>
+                      <td className="px-3 py-1.5 text-right whitespace-pre">{r.input}</td>
+                      <td className="px-3 py-1.5 font-sans">
+                        {r.kind === "acc" ? <span className="font-semibold text-reason">accept</span>
+                          : r.kind === "error" ? <span className="font-semibold text-trap">{r.action}</span>
+                            : <span className="font-mono">{r.action}</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p role="status" data-testid="trace-verdict" data-verdict={verdict ?? undefined}
+            className={cn("rounded-lg border border-l-[3px] px-4 py-2.5 leading-relaxed",
+              verdict === "accept" ? "border-reason-border border-l-reason-border bg-reason-bg"
+              : verdict === "error" ? "border-trap-border border-l-trap-border bg-trap-bg" : "border-border border-l-border")}>
+            {verdict === null && <>Row {visible} of {rows.length}. Press Step for the next row.</>}
+            {verdict === "accept" && <><b className="text-reason">Accept.</b> The input is in the language: {rows.length} rows.</>}
+            {verdict === "error" && <><b className="text-trap">Error.</b> {last?.action.replace(/^error:\s*/, "")}.</>}
+          </p>
+        </>
+      )}
+    </Shell>
+  );
+}
+
 // ---------------------------------------------------------------- dispatch
 
 export function WidgetView({ widget, data }: { widget: Widget; data: WalkData | undefined }) {
@@ -328,7 +450,9 @@ export function WidgetView({ widget, data }: { widget: Widget; data: WalkData | 
     }
     case "grammar": {
       const g = data?.grammars?.[widget.ref];
-      return g ? <GrammarWidget grammar={g} tab={widget.tab} /> : null;
+      if (!g) return null;
+      if (widget.tab === "trace") return <GrammarTraceWidget grammar={g} parser={widget.parser ?? "ll1"} start={widget.input ?? ""} />;
+      return <GrammarWidget grammar={g} tab={widget.tab} />;
     }
   }
 }

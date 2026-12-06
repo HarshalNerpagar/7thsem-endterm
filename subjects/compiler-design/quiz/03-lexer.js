@@ -91,18 +91,18 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-03-10', block: '03', topic: 'Action code and token return values', skill: 'produce',
     type: 'input',
-    prompt: 'Mid-Sem Set A Q2, Test Item 2: complete the blank in <code>{num} { ________ = atof(yytext); return NUM; }</code>.',
+    prompt: 'Mid-Sem Set A Q2, Test Item 2. The lexer has <code>#define YYSTYPE double</code> and includes <code>y.tab.h</code>. Fill the blank: it converts the matched text into a number and hands it to the parser as the token&#39;s semantic value.<pre>{num} {\n        ________ = atof(yytext);\n        return NUM;\n      }</pre>',
     accept: ['yylval'],
     why: '<code>yylval</code> is the semantic value the parser reads; <code>YYSTYPE</code> is <code>double</code> here, so it holds the converted number.',
-    source: 'CD MidSem 2026 Written Set A Q2'
+    source: 'Mid-Sem Set A Q2, Test Item 2'
   },
   {
     id: 'cd-03-11', block: '03', topic: 'Action code and token return values', skill: 'produce',
     type: 'input',
-    prompt: 'Re-Mid Set B Q2, Item 3: fill the <code>if</code> condition that detects a new longest non-whitespace run (variables <code>yyleng</code>, <code>longest</code>).',
+    prompt: 'Re-Mid Set B Q2, Item 3 (the <code>if</code> condition only). <code>longest</code> holds the length of the longest run seen so far. Fill the condition that detects a new longest non-whitespace run:<pre>[^ \\t\\n]+ {\n    ...\n    if (____________) {\n        longest = yyleng;\n        strncpy(longWord, yytext, sizeof(longWord) - 1);\n        longWord[sizeof(longWord) - 1] = &#39;\\0&#39;;\n    }\n}</pre>',
     accept: ['yyleng>longest', 'longest<yyleng'],
     why: '<code>yyleng</code> is the length of the current match; update only when it is strictly greater than the best so far.',
-    source: 'CD MidSem 2026 Written Set B Q2'
+    source: 'Re-Mid Set B Q2, Item 3 (condition part)'
   },
   {
     id: 'cd-03-12', block: '03', topic: 'Action code and token return values', skill: 'produce',
@@ -110,7 +110,7 @@ window.QUIZ_BANK.push(
     prompt: 'Re-Mid Set B Q2, Item 5: the rules are <code>\\n</code>, <code>[^ \\t\\n]+</code> and <code>.</code>. For input <code>Hi All !!!!!</code> the last line printed is <code>Longest word is: ____ (Length: __)</code>. Type the word and the length separated by a comma, e.g. <code>abc,3</code>.',
     accept: ['!!!!!,5'],
     why: '<code>[^ \\t\\n]+</code> matches any non-whitespace run, including punctuation. Runs: Hi (2), All (3), !!!!! (5). Verified with flex.',
-    source: 'CD MidSem 2026 Written Set B Q2'
+    source: 'Re-Mid Set B Q2, Item 5'
   },
   {
     id: 'cd-03-13', block: '03', topic: 'Lex/Flex compilation workflow', skill: 'recognize',
@@ -120,7 +120,7 @@ window.QUIZ_BANK.push(
     answer: 2,
     why: 'Compile both generated C files together; <code>-o result</code> names the program and <code>-lm</code> links the math library for <code>pow</code>.',
     wrong: { 0: 'gcc compiles the generated C files, not the <code>.l</code>/<code>.y</code> specifications.', 1: 'Missing <code>y.tab.c</code>, which contains <code>yyparse()</code> and <code>main()</code>.', 3: 'yacc is the parser generator; it does not link C files.' },
-    source: 'CD MidSem 2026 Written Set A Q2; Lecture 15 Lex&Yacc p. 16'
+    source: 'Mid-Sem Set A Q2, Test Item 5 (as multiple choice); Lecture 15 Lex&Yacc p. 16'
   },
   {
     id: 'cd-03-14', block: '03', topic: 'Manual scanner vs. generated lexer trade-offs', skill: 'explain',
@@ -135,7 +135,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-03-15', block: '03', topic: 'Toy language lexer specification', skill: 'recognize',
     type: 'mcq',
-    prompt: 'In the ExprLang lexer (<code>ID {LOWER}{DIGIT}+</code>, <code>INT {DIGIT}+</code>, catch-all <code>[a-zA-Z0-9_]+</code> ERROR listed last), what is the output for <code>9x</code>?',
+    prompt: 'The ExprLang lexer has these rules, in this order:<pre>IDENTIFIER   [a-z][0-9]+       one lowercase letter, then digits (x1)\nINT_LITERAL  [0-9]+\nERROR        [a-zA-Z0-9_]+     catch-all, listed last</pre>What does it output for the input <code>9x</code>?',
     options: ['INT_LITERAL 9, then ERROR x', 'One ERROR token <code>9x</code>', 'IDENTIFIER <code>9x</code>', 'INT_LITERAL 9, then IDENTIFIER x'],
     answer: 1,
     why: 'INT matches only <code>9</code> (length 1) but the catch-all matches <code>9x</code> (length 2); longest match wins even though the catch-all is listed last. Verified by running the lab file.',

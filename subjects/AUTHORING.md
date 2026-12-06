@@ -120,3 +120,22 @@ window.QUIZ_BANK.push(
 - Strings are JavaScript single-quoted; escape `'` and `\`. Keep the file valid
   JavaScript (test with `node -e "require('./file.js')"` after defining
   `global.window = {}`).
+
+## Formatting rule for questions and notes (2026-12-07 audit)
+
+`tools/build_notes.py` uses Python-Markdown, which joins lines inside a
+paragraph, so a grammar written on three lines prints as one line.
+Avoid that:
+
+- Put grammars, FOLLOW sets, code and traces in **4-space indented code
+  blocks**. A fenced block inside a `>` quote does not render.
+- Write multiple-choice options as list items, one per line.
+- Escape `*` and `_` outside code, or they become italics.
+- Make every quiz prompt self-contained, because practice shuffles
+  questions. Show the grammar, NFA or code in the prompt itself, never
+  "the grammar above".
+- Put the correctly cased display form first in `accept`, because the
+  reveal shows `accept[0]`.
+- Label a question by its paper only when it is the paper's own question.
+  Otherwise write "adapted from …" or "(related: …)", and always name the
+  section, for example "Contest 2 Section B Q3".

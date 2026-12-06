@@ -3,8 +3,8 @@
 // Back, resume and "Continue during playback" just render the end state at once,
 // while playing a reveal steps through its frames (spec §6).
 
-import { edgeId, groupEdges, layoutTree, resolveStage, tableIds } from "./model.ts";
-import type { Move, Scene, Stage, WalkData } from "./types.ts";
+import { edgeId, groupEdges, layoutTree, REASON_ID, resolveStage, stackStart, tableIds } from "./model.ts";
+import type { Move, Scene, Stage, Tone, WalkData } from "./types.ts";
 
 export interface ItemState {
   hidden: boolean;
@@ -17,6 +17,16 @@ export interface ItemState {
   y?: number;
   /** Set while the element is folded into a chip (`group`). */
   into?: string;
+  /** Tone set by a `tone` move (overrides the element's own). */
+  tone?: Tone;
+  /** A `copy` move made this element from that one (it renders as a duplicate). */
+  copyOf?: string;
+  /** `stack` elements: chip ids, bottom first (top = last). Each chip's text is its own item's `text`. */
+  chips?: string[];
+  /** `stack` elements: chips made so far (names default push ids). */
+  seq?: number;
+  /** A chip: the stack it sits on. */
+  chipOf?: string;
 }
 
 export interface ArrowState {
@@ -29,6 +39,8 @@ export interface ArrowState {
 export interface TraceState {
   /** Teal: the active state (automaton) — or the last visited element. */
   current: string | null;
+  /** Teal too: the NFA's current set (`active` move). Shown alongside `current`. */
+  active: string[];
   /** Amber: the input cell / edge / element lit in this beat. */
   lit: string | null;
   /** Elements already passed by the pointer. */
@@ -63,29 +75,40 @@ export function initialState(stage: Stage, data: WalkData | undefined): StageSta
   const items: Record<string, ItemState> = {};
   const r = resolveStage(stage, data);
   if (stage.kind === "elements") {
-    for (const el of stage.items) items[el.id] = { ...blank(), hidden: Boolean(el.hidden) };
+    for (const el of stage.items) {
+      items[el.id] = { ...blank(), hidden: Boolean(el.hidden), ...(el.dimmed ? { dim: true } : {}) };
+      if (el.type === "stack") {
+        const chips = stackStart(el);
+        items[el.id] = { ...items[el.id]!, chips: chips.map((c) => c.id), seq: chips.length };
+        for (const c of chips) items[c.id] = { ...blank(), text: c.text, chipOf: el.id };
+      }
+    }
   } else {
     let ids: string[] = [];
     if (stage.kind === "automaton" && r.machine) {
       ids = [...r.machine.states, ...groupEdges(r.machine).map((g) => g.id)];
       if (stage.input !== undefined) [...stage.input].forEach((_, i) => ids.push(`tape:${i}`));
-    } else if (stage.kind === "table" && r.table) ids = tableIds(r.table);
+    } else if (stage.kind === "table" && r.table) {
+      ids = tableIds(r.table);
+      if (stage.reason !== undefined) ids.push(REASON_ID);
+    }
     else if (stage.kind === "tree" && r.tree) ids = layoutTree(r.tree).map((n) => n.id);
     const hidden = new Set(stage.hidden ?? []);
-    for (const id of ids) items[id] = { ...blank(), hidden: hidden.has(id) };
+    const dimmed = new Set(stage.dimmed ?? []);
+    for (const id of ids) items[id] = { ...blank(), hidden: hidden.has(id), ...(dimmed.has(id) ? { dim: true } : {}) };
   }
   const start = stage.kind === "automaton" && r.machine ? r.machine.start : null;
   return {
     items,
     arrows: [],
-    trace: { current: start && stage.kind === "automaton" && stage.input !== undefined ? start : null, lit: null, visited: [], pointer: null, read: 0 },
+    trace: { current: start && stage.kind === "automaton" && stage.input !== undefined ? start : null, active: [], lit: null, visited: [], pointer: null, read: 0 },
   };
 }
 
 function clone(s: StageState): StageState {
   const items: Record<string, ItemState> = {};
-  for (const [k, v] of Object.entries(s.items)) items[k] = { ...v };
-  return { items, arrows: [...s.arrows], trace: { ...s.trace, visited: [...s.trace.visited] } };
+  for (const [k, v] of Object.entries(s.items)) items[k] = v.chips ? { ...v, chips: [...v.chips] } : { ...v };
+  return { items, arrows: [...s.arrows], trace: { ...s.trace, active: [...s.trace.active], visited: [...s.trace.visited] } };
 }
 
 function edit(s: StageState, ids: readonly string[], patch: Partial<ItemState>): StageState {
@@ -139,7 +162,47 @@ export function moveFrames(s: StageState, move: Move, stage: Stage, data: WalkDa
       next.arrows = [...next.arrows.filter((a) => a.key !== key), { key, from: move.from, to: move.to, label: move.label }];
       return [{ state: next, ms: 550 }];
     }
+    case "active": {
+      const next = clone(s);
+      next.trace.active = [...new Set(move.ids)];
+      return [{ state: next, ms: 300 }];
+    }
     case "trace": return traceFrames(s, move.path, stage, data, reduced);
+    case "tone": return [{ state: edit(s, move.ids, { tone: move.tone }), ms: 200 }];
+    case "copy": {
+      const src = s.items[move.id];
+      const from = src?.x !== undefined ? { x: src.x, y: src.y! } : pos[move.id];
+      const to = Array.isArray(move.to)
+        ? { x: move.to[0], y: move.to[1] }
+        : s.items[move.to]?.x !== undefined ? { x: s.items[move.to]!.x!, y: s.items[move.to]!.y! } : pos[move.to];
+      if (!from || !to) return [];
+      const base: ItemState = { ...blank(), copyOf: move.id, ...(src?.text !== undefined ? { text: src.text } : {}), ...(src?.tone ? { tone: src.tone } : {}) };
+      const born = edit(s, [move.as], { ...base, x: from.x, y: from.y });
+      const landed = edit(born, [move.as], { x: to.x, y: to.y });
+      const isSlot = typeof move.to === "string" && stage.kind === "elements" && stage.items.some((el) => el.id === move.to && el.type === "slot");
+      return [{ state: born, ms: 80 }, { state: isSlot ? edit(landed, [move.to as string], { hidden: true }) : landed, ms: 600 }];
+    }
+    case "push": {
+      const st = s.items[move.stack];
+      if (!st?.chips) return [];
+      const seq = st.seq ?? st.chips.length;
+      const id = move.id ?? `${move.stack}:${seq}`;
+      const next = clone(s);
+      next.items[move.stack] = { ...st, chips: [...st.chips.filter((c) => c !== id), id], seq: seq + 1 };
+      next.items[id] = { ...blank(), text: move.text, chipOf: move.stack };
+      return [{ state: next, ms: 380 }];
+    }
+    case "pop": {
+      const st = s.items[move.stack];
+      if (!st?.chips) return [];
+      const n = Math.min(move.count ?? 1, st.chips.length);
+      if (!n) return [];
+      const next = clone(s);
+      const gone = st.chips.slice(st.chips.length - n);
+      next.items[move.stack] = { ...st, chips: st.chips.slice(0, st.chips.length - n) };
+      for (const id of gone) next.items[id] = { ...next.items[id]!, hidden: true };
+      return [{ state: next, ms: 340 }];
+    }
   }
 }
 

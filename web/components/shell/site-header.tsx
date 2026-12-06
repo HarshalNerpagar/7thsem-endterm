@@ -16,7 +16,7 @@ import type { NavSubject } from "./shell-data";
 import { ThemeToggle } from "./theme-toggle";
 
 const SECTION_LABEL: Record<Section, string> = {
-  today: "Today", learn: "Learn", notes: "Notes", practice: "Practice",
+  today: "Today", learn: "Learn", walkthroughs: "Walkthroughs", notes: "Notes", practice: "Practice",
   revise: "Revise", papers: "Past papers", order: "Best order", lab: "Grammar lab",
 };
 
@@ -25,6 +25,7 @@ function sectionHref(subject: string, section: Section): string | undefined {
     case "order": return href.order(subject);
     case "papers": return href.papers(subject);
     case "lab": return href.lab(subject);
+    case "walkthroughs": return href.walkthroughs(subject);
     case "learn": return href.order(subject);
     case "practice": return href.practice(subject, "mixed");
     case "revise": return href.revise(subject, "day");

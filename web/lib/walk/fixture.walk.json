@@ -8,7 +8,8 @@
     "lexer": "The first compiler phase: it groups characters into tokens.",
     "DFA": "A machine with one arrow per symbol from every state; it reads a string and says accept or reject.",
     "accepting state": "A state drawn with a double ring. Ending there after the last symbol means accept.",
-    "transition table": "A table of the arrows: row = state, column = symbol, cell = next state."
+    "transition table": "A table of the arrows: row = state, column = symbol, cell = next state.",
+    "copy": "A duplicate of a board item that flies somewhere new, leaving the original in place."
   },
   "data": {
     "machines": {
@@ -150,6 +151,318 @@
             ]
           }
         ]
+      },
+      "ll1": {
+        "corner": "M",
+        "cols": [
+          "id",
+          "+",
+          "*",
+          "(",
+          ")",
+          "$"
+        ],
+        "rows": [
+          {
+            "head": "E",
+            "cells": [
+              "E → TE′",
+              "",
+              "",
+              "E → TE′",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "E′",
+            "cells": [
+              "",
+              "E′ → +TE′",
+              "",
+              "",
+              "E′ → ε",
+              "E′ → ε"
+            ]
+          },
+          {
+            "head": "T",
+            "cells": [
+              "T → FT′",
+              "",
+              "",
+              "T → FT′",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "T′",
+            "cells": [
+              "",
+              "T′ → ε",
+              "T′ → *FT′",
+              "",
+              "T′ → ε",
+              "T′ → ε"
+            ]
+          },
+          {
+            "head": "F",
+            "cells": [
+              "F → id",
+              "",
+              "",
+              "F → (E)",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "slr": {
+        "corner": "State",
+        "cols": [
+          "id",
+          "+",
+          "*",
+          "(",
+          ")",
+          "$",
+          "E",
+          "T",
+          "F"
+        ],
+        "groups": [
+          {
+            "label": "ACTION",
+            "span": 6
+          },
+          {
+            "label": "GOTO",
+            "span": 3
+          }
+        ],
+        "rows": [
+          {
+            "head": "0",
+            "cells": [
+              "s5",
+              "",
+              "",
+              "s4",
+              "",
+              "",
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "head": "1",
+            "cells": [
+              "",
+              "s6",
+              "",
+              "",
+              "",
+              "acc",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "2",
+            "cells": [
+              "",
+              "r2",
+              "s7",
+              "",
+              "r2",
+              "r2",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "3",
+            "cells": [
+              "",
+              "r4",
+              "r4",
+              "",
+              "r4",
+              "r4",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "4",
+            "cells": [
+              "s5",
+              "",
+              "",
+              "s4",
+              "",
+              "",
+              "8",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "head": "5",
+            "cells": [
+              "",
+              "r6",
+              "r6",
+              "",
+              "r6",
+              "r6",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "6",
+            "cells": [
+              "s5",
+              "",
+              "",
+              "s4",
+              "",
+              "",
+              "",
+              "9",
+              "3"
+            ]
+          },
+          {
+            "head": "7",
+            "cells": [
+              "s5",
+              "",
+              "",
+              "s4",
+              "",
+              "",
+              "",
+              "",
+              "10"
+            ]
+          },
+          {
+            "head": "8",
+            "cells": [
+              "",
+              "s6",
+              "",
+              "",
+              "s11",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "9",
+            "cells": [
+              "",
+              "r1",
+              "s7",
+              "",
+              "r1",
+              "r1",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "10",
+            "cells": [
+              "",
+              "r3",
+              "r3",
+              "",
+              "r3",
+              "r3",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "head": "11",
+            "cells": [
+              "",
+              "r5",
+              "r5",
+              "",
+              "r5",
+              "r5",
+              "",
+              "",
+              ""
+            ]
+          }
+        ]
+      },
+      "wrap": {
+        "corner": "A",
+        "cols": [
+          "id",
+          "+",
+          "*",
+          "(",
+          ")",
+          "$",
+          "num"
+        ],
+        "rows": [
+          {
+            "head": "E",
+            "cells": [
+              "E → T E′ from FIRST(T)",
+              "",
+              "",
+              "E → T E′ from FIRST(T)",
+              "",
+              "",
+              "E → T E′ from FIRST(T)"
+            ]
+          },
+          {
+            "head": "E′",
+            "cells": [
+              "",
+              "E′ → + T E′ from FIRST(+)",
+              "",
+              "",
+              "E′ → ε from FOLLOW(E′)",
+              "E′ → ε from FOLLOW(E′)",
+              ""
+            ]
+          },
+          {
+            "head": "T",
+            "cells": [
+              "T → F T′ from FIRST(F)",
+              "",
+              "",
+              "T → F T′ from FIRST(F)",
+              "",
+              "",
+              "T → F T′ from FIRST(F)"
+            ]
+          }
+        ]
       }
     },
     "trees": {
@@ -185,7 +498,8 @@
       }
     },
     "grammars": {
-      "expr": "E -> T E'\nE' -> + T E' | ε\nT -> F T'\nT' -> * F T' | ε\nF -> ( E ) | id"
+      "expr": "E -> T E'\nE' -> + T E' | ε\nT -> F T'\nT' -> * F T' | ε\nF -> ( E ) | id",
+      "exprlr": "E -> E + T | T\nT -> T * F | F\nF -> ( E ) | id"
     }
   },
   "concepts": [
@@ -1293,8 +1607,395 @@
           "reveals": [
             {
               "text": "Show each move as `q0 –a→ q1`, then write the verdict."
+            },
+            {
+              "text": "An `active` move fills a whole set of states teal, as an NFA's current set.",
+              "moves": [
+                {
+                  "do": "active",
+                  "ids": [
+                    "q0",
+                    "q1"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "An empty `active` list clears the set.",
+              "moves": [
+                {
+                  "do": "active",
+                  "ids": []
+                }
+              ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "engine2",
+      "title": "Engine features (fixture)",
+      "examLine": "Fixture only: every engine 2 stage, move and widget field.",
+      "scenes": [
+        {
+          "id": "e2-ll1",
+          "kind": "build",
+          "title": "A 5×6 LL(1) table fits",
+          "stage": {
+            "kind": "table",
+            "ref": "ll1",
+            "dimmed": [
+              "F:("
+            ],
+            "reason": "Row = the ==stack top==, column = the next input."
+          },
+          "reveals": [
+            {
+              "text": "The whole LL(1) table, auto-sized: the font steps down until it fits.",
+              "moves": [
+                {
+                  "do": "tone",
+                  "ids": [
+                    "E′:+"
+                  ],
+                  "tone": "look"
+                }
+              ]
+            },
+            {
+              "text": "A `tone` move turns a cell rose, with a short colour fade.",
+              "moves": [
+                {
+                  "do": "tone",
+                  "ids": [
+                    "T′:*"
+                  ],
+                  "tone": "trap"
+                },
+                {
+                  "do": "set",
+                  "id": "reason",
+                  "text": "!!Two rules in one cell!! would be a conflict."
+                }
+              ]
+            },
+            {
+              "text": "`dimmed` cells start at 40%; `undim` brings them back.",
+              "moves": [
+                {
+                  "do": "undim",
+                  "ids": [
+                    "F:("
+                  ]
+                },
+                {
+                  "do": "tone",
+                  "ids": [
+                    "T′:*"
+                  ],
+                  "tone": "ink"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e2-slr",
+          "kind": "picture",
+          "title": "A 12-state SLR table with ACTION | GOTO",
+          "stage": {
+            "kind": "table",
+            "ref": "slr",
+            "reason": "++r2 under +++ because + ∈ FOLLOW(E)."
+          },
+          "reveals": [
+            {
+              "text": "Twelve states, nine columns, a group header over ACTION and GOTO.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "group:GOTO"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Mark and tone work on any cell.",
+              "moves": [
+                {
+                  "do": "unmark",
+                  "ids": [
+                    "group:GOTO"
+                  ]
+                },
+                {
+                  "do": "tone",
+                  "ids": [
+                    "2:+"
+                  ],
+                  "tone": "reason"
+                },
+                {
+                  "do": "mark",
+                  "ids": [
+                    "2:+"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e2-wrap",
+          "kind": "watchout",
+          "title": "Long cells wrap at 18 px",
+          "stage": {
+            "kind": "table",
+            "ref": "wrap",
+            "reason": "At the smallest font, long cells wrap at spaces."
+          },
+          "reveals": [
+            {
+              "text": "Too wide even at 18 px, so the long cells wrap onto two lines."
+            }
+          ]
+        },
+        {
+          "id": "e2-elements",
+          "kind": "name",
+          "title": "Copy, tone, dimmed and a stack",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "e2-title",
+                "type": "text",
+                "text": "copy · tone · dimmed · stack",
+                "x": 500,
+                "y": 60
+              },
+              {
+                "id": "src-plus",
+                "type": "chip",
+                "text": "+",
+                "x": 200,
+                "y": 160
+              },
+              {
+                "id": "slot-a",
+                "type": "slot",
+                "text": "",
+                "x": 500,
+                "y": 160
+              },
+              {
+                "id": "faded",
+                "type": "label",
+                "text": "starts dimmed",
+                "x": 800,
+                "y": 160,
+                "dimmed": true
+              },
+              {
+                "id": "g-tick",
+                "type": "label",
+                "text": "✓",
+                "x": 150,
+                "y": 270,
+                "tone": "reason"
+              },
+              {
+                "id": "g-eps",
+                "type": "label",
+                "text": "ε",
+                "x": 220,
+                "y": 270
+              },
+              {
+                "id": "g-eps-chip",
+                "type": "chip",
+                "text": "ε",
+                "x": 310,
+                "y": 270
+              },
+              {
+                "id": "g-cross",
+                "type": "text",
+                "text": "✗",
+                "x": 400,
+                "y": 270,
+                "tone": "trap"
+              },
+              {
+                "id": "g-arrow",
+                "type": "label",
+                "text": "⇒",
+                "x": 470,
+                "y": 270
+              },
+              {
+                "id": "stk-label",
+                "type": "label",
+                "text": "stack",
+                "x": 150,
+                "y": 400
+              },
+              {
+                "id": "stk",
+                "type": "stack",
+                "text": "$ E",
+                "x": 520,
+                "y": 400,
+                "w": 520
+              },
+              {
+                "id": "stk-note",
+                "type": "label",
+                "text": "top is on the right",
+                "x": 520,
+                "y": 480
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "A **copy** flies a duplicate to the slot; the original stays.",
+              "moves": [
+                {
+                  "do": "copy",
+                  "id": "src-plus",
+                  "to": "slot-a",
+                  "as": "plus-copy"
+                },
+                {
+                  "do": "mark",
+                  "ids": [
+                    "plus-copy"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Copy to a point, and `tone` the first copy rose.",
+              "moves": [
+                {
+                  "do": "unmark",
+                  "ids": [
+                    "plus-copy"
+                  ]
+                },
+                {
+                  "do": "copy",
+                  "id": "src-plus",
+                  "to": [
+                    800,
+                    270
+                  ],
+                  "as": "plus-2"
+                },
+                {
+                  "do": "tone",
+                  "ids": [
+                    "plus-copy"
+                  ],
+                  "tone": "trap"
+                },
+                {
+                  "do": "undim",
+                  "ids": [
+                    "faded"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "LL(1): pop E, push E′ then T. Each chip slides in on the right.",
+              "moves": [
+                {
+                  "do": "pop",
+                  "stack": "stk"
+                },
+                {
+                  "do": "push",
+                  "stack": "stk",
+                  "text": "E′"
+                },
+                {
+                  "do": "push",
+                  "stack": "stk",
+                  "text": "T",
+                  "id": "stk-T"
+                },
+                {
+                  "do": "tone",
+                  "ids": [
+                    "stk-T"
+                  ],
+                  "tone": "look"
+                }
+              ]
+            },
+            {
+              "text": "`pop` with a count takes several chips off the top.",
+              "moves": [
+                {
+                  "do": "pop",
+                  "stack": "stk",
+                  "count": 2
+                },
+                {
+                  "do": "mark",
+                  "ids": [
+                    "stk:0"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e2-try-ll1",
+          "kind": "try",
+          "title": "Trace an LL(1) parse",
+          "stage": {
+            "kind": "elements",
+            "items": []
+          },
+          "reveals": [
+            {
+              "text": "Type a string and step the LL(1) parse, one row at a time."
+            }
+          ],
+          "widget": {
+            "kind": "grammar",
+            "ref": "expr",
+            "tab": "trace",
+            "parser": "ll1",
+            "input": "id + id * id"
+          }
+        },
+        {
+          "id": "e2-try-slr",
+          "kind": "try",
+          "title": "Trace an SLR parse",
+          "stage": {
+            "kind": "elements",
+            "items": []
+          },
+          "reveals": [
+            {
+              "text": "The same, with the SLR(1) table. No spaces needed in the input."
+            }
+          ],
+          "widget": {
+            "kind": "grammar",
+            "ref": "exprlr",
+            "tab": "trace",
+            "parser": "slr",
+            "input": "id*id+id"
+          }
         }
       ]
     }

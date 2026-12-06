@@ -21,8 +21,8 @@ window.registerSubject({
     { block: '06', film: '16 min', why: 'The biggest earner: 10 of 15 marks in both written mid-sems (fill an SLR or CLR table and justify).', needs: ['04', '05'] },
     { block: '03', film: '15 min', why: 'Q2 of both mid-sems (5 marks each): Lex blanks, actions and printed output. Builds on the Yacc part of block 06.', needs: ['01'] },
     { block: '02', film: '16 min', why: 'Contest 1 Q2 (6 marks): ε-NFA → DFA, the language and its regex.', needs: ['01'] },
-    { block: '07', film: '13 min', why: 'Contest 2 MCQs and numericals: temporaries, DAG nodes, array addresses, basic blocks.', needs: ['04'] },
-    { block: '09', film: '14 min', why: 'Contest 2 MCQs: activation records, parameter passing, register allocation.', needs: ['07'] },
+    { block: '07', film: '13 min', why: 'Contest 2 MCQs and numericals: types, SDDs, TAC, temporaries, DAG nodes, array addresses.', needs: ['04'] },
+    { block: '09', film: '14 min', why: 'Contest 2 MCQs and numericals: stack frames, parameter passing, dangling references.', needs: ['07'] },
     { block: '10', film: '13 min', why: 'Optimization MCQs: folding, propagation, dead code, peephole, P vs NP.', needs: ['07'] },
     { block: '08', film: '14 min', why: 'Turing machines and decidability MCQs. Mostly standalone; DFA and grammar ideas help.', needs: ['02', '04'] },
   ],
@@ -127,7 +127,7 @@ window.registerSubject({
     },
     {
       id: '07', slug: '07-ast-types-tac', title: 'AST, types and intermediate code', priority: 'high',
-      evidence: 'Contest 2 (both sets): TAC, temporaries, types and basic blocks as short questions.',
+      evidence: 'Contest 2 (both sets): types, SDDs, TAC, temporaries, DAG node counts and array addresses as short questions.',
       lessons: [
         { title: 'AST, types and TAC · film, walkthrough, practice', label: 'Film + lesson', href: 'lessons/course-topic.html?topic=tac', legacy: 'tac' },
       ],
@@ -159,7 +159,7 @@ window.registerSubject({
     },
     {
       id: '09', slug: '09-runtime-codegen', title: 'Runtime and code generation', priority: 'core',
-      evidence: 'Contest 2: runtime storage and stack-frame questions. Taught in the last lectures.',
+      evidence: 'Contest 2: stack frames, parameter passing and dangling references (MCQs and numericals). Code generation was taught after Contest 2.',
       lessons: [
         { title: 'Runtime and code generation · film, walkthrough, practice', label: 'Film + lesson', href: 'lessons/course-topic.html?topic=runtime', legacy: 'runtime' },
       ],

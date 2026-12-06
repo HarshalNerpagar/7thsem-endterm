@@ -49,11 +49,11 @@ start each answer on a fresh page; scientific calculator prohibited.
 
 ### Q1 (5 marks) — Ambiguity proof · block 04
 
-> 1. Prove that the following grammar is ambiguous:
+> 1\. Prove that the following grammar is ambiguous:
 >
-> S → XY
-> X → XX | a
-> Y → YY | b
+>     S → XY
+>     X → XX | a
+>     Y → YY | b
 
 <details><summary>Model answer</summary>
 
@@ -114,12 +114,13 @@ Verified: a parse-tree counter gives 2 trees for `aaab` and `abbb`, 1 for
 
 ### Q2 (6 marks) — ε-NFA → DFA, language, regex · block 02
 
-> 2. Construct an equivalent DFA for the provided non-deterministic machine,
+> 2\. Construct an equivalent DFA for the provided non-deterministic machine,
 > describe the language L recognized by it, and write the corresponding
 > regular expression.
 
-Diagram (p. 2), as text. Start state q1 (arrow in), accepting state q4
-(double circle). Alphabet {a}.
+The paper gives the machine as a diagram (p. 2). Here it is as an edge
+list: start state q1 (arrow in), accepting state q4 (double circle),
+alphabet {a}. Each row is one arrow of the diagram.
 
 | From | Label | To |
 | --- | --- | --- |
@@ -171,10 +172,10 @@ NFA simulator accepts ε, a, aa, aaa.
 
 ### Q3 (4 marks) — CFG → PDA · block 04
 
-> 3. Construct a Pushdown Automaton (PDA) that accepts the language generated
+> 3\. Construct a Pushdown Automaton (PDA) that accepts the language generated
 > by the given context-free grammar (CFG).
 >
-> S → (S) S | ()
+>     S → (S) S | ()
 
 <details><summary>Model answer</summary>
 
@@ -244,9 +245,9 @@ required."
 > The following grammar has terminals 0, 1, and 2, and non-terminals S
 > (start symbol), T, E, F, and A.
 >
-> (1) S → 0 T   (2) S → E 2   (3) S → F 1
-> (4) T → E 1   (5) T → F 2   (6) E → A
-> (7) F → A    (8) A → ε
+>     (1) S → 0 T     (2) S → E 2     (3) S → F 1
+>     (4) T → E 1     (5) T → F 2     (6) E → A
+>     (7) F → A       (8) A → ε
 >
 > The LR(1) automaton for this grammar given below.
 >
@@ -254,28 +255,40 @@ required."
 > for the grammar (number the productions as given). GOTO values are already
 > filled. From the table, justify that the given grammar is (canonical) LR(1).
 
-Automaton (p. 2), as text. Items are written `[item , lookahead]`; `1/2`
-means two items with lookaheads 1 and 2.
+The paper draws the LR(1) automaton as a diagram (p. 2). Here it is as a
+table: each row is one box of the diagram, and "Transitions" lists the
+arrows leaving it (`E→11` means the arrow labelled E goes to State 11).
+Items are written `item , lookahead`; `1/2` means two items with lookaheads
+1 and 2.
 
 | State | Items | Transitions |
 | --- | --- | --- |
-| 0 | S′ → .S, $ · S → .0T, $ · S → .E2, $ · S → .F1, $ · E → .A, 2 · F → .A, 1 · A → ., 1/2 | S→1, 0→2, A→9, F→10, E→11 |
+| 0 | S′ → .S, $<br>S → .0T, $<br>S → .E2, $<br>S → .F1, $<br>E → .A, 2<br>F → .A, 1<br>A → ., 1/2 | S→1, 0→2, A→9, F→10, E→11 |
 | 1 | S′ → S., $ | $ → Accept |
-| 2 | S → 0.T, $ · T → .E1, $ · T → .F2, $ · E → .A, 1 · F → .A, 2 · A → ., 1/2 | T→3, E→4, F→5, A→6 |
+| 2 | S → 0.T, $<br>T → .E1, $<br>T → .F2, $<br>E → .A, 1<br>F → .A, 2<br>A → ., 1/2 | T→3, E→4, F→5, A→6 |
 | 3 | S → 0T., $ | |
 | 4 | T → E.1, $ | 1→7 |
 | 5 | T → F.2, $ | 2→8 |
-| 6 | E → A., 1 · F → A., 2 | |
+| 6 | E → A., 1<br>F → A., 2 | |
 | 7 | T → E1., $ | |
 | 8 | T → F2., $ | |
-| 9 | E → A., 2 · F → A., 1 | |
+| 9 | E → A., 2<br>F → A., 1 | |
 | 10 | S → F.1, $ | 1→12 |
 | 11 | S → E.2, $ | 2→13 |
 | 12 | S → F1., $ | |
 | 13 | S → E2., $ | |
 
-Blank table given (GOTO pre-filled): row 0 has S=1, E=11, F=10, A=9;
-row 2 has T=3, E=4, F=5, A=6; every other cell blank.
+Blank table given in the paper (pp. 2–3). ACTION and GOTO are the two
+halves; only the GOTO cells below are pre-filled, every other cell is blank:
+
+| State | 0 | 1 | 2 | $ | S | T | E | F | A |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | | | | | 1 | | 11 | 10 | 9 |
+| 1 | | | | | | | | | |
+| 2 | | | | | | 3 | 4 | 5 | 6 |
+| 3–13 | | | | | | | | | |
+
+[10 marks]
 
 <details><summary>Model answer</summary>
 
@@ -433,11 +446,19 @@ int main() {
 }
 ```
 
-**Part 3: Compilation and Execution.** TEST ITEM 5: Following the initial
-generation steps below: 1. `flex Expr.l` 2. `yacc -d Expr.y`. Write the
-terminal command required to complete the build process.
-3. ________ (Command to compile the project into an executable named
-`result`). [5 marks]
+**Part 3: Compilation and Execution**
+
+**TEST ITEM 5:** Following the initial generation steps below:
+
+1. `flex Expr.l`
+2. `yacc -d Expr.y`
+
+Write the terminal command required to complete the build process.
+
+3\. \_\_\_\_\_\_\_\_\_\_\_\_ (Command to compile the project into an executable
+named **result**).
+
+[5 marks]
 
 <details><summary>Model answer</summary>
 
@@ -469,46 +490,63 @@ Course code CSA01C4201. "Please complete the solutions in this paper."
 
 > Consider the unambiguous if-else grammar.
 >
-> statement → matched | open
-> matched → if cond matched else matched | unconditional
-> open → if cond matched else open | if cond statement
+>     statement → matched | open
+>     matched   → if cond matched else matched | unconditional
+>     open      → if cond matched else open | if cond statement
 >
 > Let us use the short-cut names S (statement), M (matched), O (open), i (if
 > cond), e (else), and u (unconditional), where the upper-case letters stand
 > for non-terminals, and the lower-case letters for terminals. Using left
 > factoring, we restate these rules as follows.
 >
-> (1) S → M   (2) S → O   (3) M → i M e M
-> (4) M → u   (5) O → i T   (6) T → M e O   (7) T → S
+>     (1) S → M       (2) S → O       (3) M → i M e M
+>     (4) M → u       (5) O → i T     (6) T → M e O     (7) T → S
 >
 > FOLLOW functions of non-terminals are:
-> FOLLOW(S) = {$}, FOLLOW(M) = {e,$}, FOLLOW(O) = {$}, FOLLOW(T) = {$}
 >
-> The LR(0) automaton for this grammar is given below.
+>     FOLLOW(S) = {$}
+>     FOLLOW(M) = {e,$}
+>     FOLLOW(O) = {$}
+>     FOLLOW(T) = {$}
+>
+> The LR(0) automaton for this grammar is given below:
 >
 > Using the above information, derive the SLR(1) (simple LR(1)) parsing
 > table. Number the productions as given. GOTO values are already filled.
 > Justify from the parsing table whether the grammar in question is SLR(1).
 
-Automaton (p. 2), as text:
+The paper draws the LR(0) automaton as a diagram (p. 2). Here it is as a
+table: each row is one box of the diagram, and "Transitions" lists the
+arrows leaving it (`M→I6` means the arrow labelled M goes to I6).
 
 | State | Items | Transitions |
 | --- | --- | --- |
-| I0 | S′ → .S · S → .M · S → .O · M → .iMeM · M → .u · O → .iT | S→I1, M→I2, O→I3, i→I4, u→I5 |
+| I0 | S′ → .S<br>S → .M<br>S → .O<br>M → .iMeM<br>M → .u<br>O → .iT | S→I1, M→I2, O→I3, i→I4, u→I5 |
 | I1 | S′ → S. | $ → Accept |
 | I2 | S → M. | |
 | I3 | S → O. | |
-| I4 | M → i.MeM · O → i.T · M → .iMeM · M → .u · T → .MeO · T → .S · S → .M · S → .O · O → .iT | M→I6, T→I7, S→I8, O→I3, i→I4 (self-loop), u→I5 |
+| I4 | M → i.MeM<br>O → i.T<br>M → .iMeM<br>M → .u<br>T → .MeO<br>T → .S<br>S → .M<br>S → .O<br>O → .iT | M→I6, T→I7, S→I8, O→I3, i→I4 (self-loop), u→I5 |
 | I5 | M → u. | |
-| I6 | M → iM.eM · T → M.eO · S → M. | e→I9 |
+| I6 | M → iM.eM<br>T → M.eO<br>S → M. | e→I9 |
 | I7 | O → iT. | |
 | I8 | T → S. | |
-| I9 | M → iMe.M · T → Me.O · M → .iMeM · M → .u · O → .iT | M→I10, O→I11, i→I4, u→I5 |
+| I9 | M → iMe.M<br>T → Me.O<br>M → .iMeM<br>M → .u<br>O → .iT | M→I10, O→I11, i→I4, u→I5 |
 | I10 | M → iMeM. | |
 | I11 | T → MeO. | |
 
-Blank table given: columns ACTION i, e, u, $ and GOTO S, M, O, T. Pre-filled
-GOTO: row 0: S=1, M=2, O=3; row 4: S=8, M=6, O=3, T=7; row 9: M=10, O=11.
+Blank table given in the paper (p. 3). ACTION columns i, e, u, $ and GOTO
+columns S, M, O, T; only these GOTO cells are pre-filled:
+
+| State | i | e | u | $ | S | M | O | T |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | | | | | 1 | 2 | 3 | |
+| 1–3 | | | | | | | | |
+| 4 | | | | | 8 | 6 | 3 | 7 |
+| 5–8 | | | | | | | | |
+| 9 | | | | | | 10 | 11 | |
+| 10–11 | | | | | | | | |
+
+[10 marks]
 
 <details><summary>Model answer</summary>
 
@@ -613,9 +651,16 @@ int main(void) {
 }
 ```
 
-> TEST ITEM 5: If a user sends the following interactive console execution
-> input line: `Hi All !!!!!` — What is the output of the last printf
-> statement? `Longest word is:____________ (Length:______ )` [5 marks]
+> **TEST ITEM 5:** If a user sends the following interactive console
+> execution input line:
+>
+>     Hi All !!!!!
+>
+> What is the output of the last printf statement?
+>
+>     Longest word is:____________ (Length:______ )
+>
+> [5 marks]
 
 <details><summary>Model answer</summary>
 
@@ -657,7 +702,11 @@ pp. 1–6. Course code CSA421. Calculator prohibited. Section A MCQs
 ### Section A, Q1 (1 mark) — Type constructors · block 07
 
 > Which of the following is commonly considered a type constructor?
-> A. Array B. Assignment C. Comparison D. Branch
+>
+> - A. Array
+> - B. Assignment
+> - C. Comparison
+> - D. Branch
 
 <details><summary>Model answer</summary>
 
@@ -671,7 +720,11 @@ operators, not types.
 ### Section A, Q2 (1 mark) — TM components · block 08
 
 > Which component stores symbols in a Turing machine?
-> A. Tape B. State register C. Transition table only D. Input grammar
+>
+> - A. Tape
+> - B. State register
+> - C. Transition table only
+> - D. Input grammar
 
 <details><summary>Model answer</summary>
 
@@ -686,7 +739,11 @@ cell; the state register only remembers which step of the plan we are on
 > Which three-address code implementation uses only three fields (op, arg1,
 > arg2) and refers to intermediate results by their instruction position
 > rather than using explicit temporary names?
-> A. Quadruples B. Triples C. Syntax trees D. Postfix notation
+>
+> - A. Quadruples
+> - B. Triples
+> - C. Syntax trees
+> - D. Postfix notation
 
 <details><summary>Model answer</summary>
 
@@ -699,10 +756,11 @@ Quadruples have four fields including `result`.
 ### Section A, Q4 (1 mark) — Static typing · block 07
 
 > Which statement best describes a statically typed language?
-> A. Type checking is skipped completely
-> B. Types are determined only after execution
-> C. Variables cannot change values
-> D. Types are checked mainly before execution
+>
+> - A. Type checking is skipped completely
+> - B. Types are determined only after execution
+> - C. Variables cannot change values
+> - D. Types are checked mainly before execution
 
 <details><summary>Model answer</summary>
 
@@ -714,10 +772,11 @@ time (Lecture 18, p. 2).
 ### Section A, Q5 (1 mark) — Post-order type checking · block 07
 
 > Why is post-order traversal useful for type checking an expression AST?
-> A. Parent nodes are checked before children
-> B. Child types are available before checking the parent
-> C. Variables need not be declared
-> D. Symbol tables become unnecessary
+>
+> - A. Parent nodes are checked before children
+> - B. Child types are available before checking the parent
+> - C. Variables need not be declared
+> - D. Symbol tables become unnecessary
 
 <details><summary>Model answer</summary>
 
@@ -731,14 +790,11 @@ the rule for E → E₁ + E₂ runs (synthesized attributes; Lecture 14 file
 
 > Why is every S-attributed syntax-directed definition (SDD) also considered
 > L-attributed?
-> A. S-attributed definitions allow inherited attributes to depend on right
-> siblings
-> B. S-attributed definitions use only synthesized attributes, so
-> L-attributed restrictions on inherited attributes are vacuously satisfied
-> C. S-attributed definitions require building a dependency graph before
-> parsing
-> D. S-attributed definitions restrict semantic actions to the leftmost
-> symbol of a production
+>
+> - A. S-attributed definitions allow inherited attributes to depend on right siblings
+> - B. S-attributed definitions use only synthesized attributes, so L-attributed restrictions on inherited attributes are vacuously satisfied
+> - C. S-attributed definitions require building a dependency graph before parsing
+> - D. S-attributed definitions restrict semantic actions to the leftmost symbol of a production
 
 <details><summary>Model answer</summary>
 
@@ -752,7 +808,11 @@ SDD has no inherited attributes, so there is nothing to violate.
 
 > Two separately declared records have the same field types in the same
 > order. Under structural equivalence, they are generally:
-> A. Equivalent B. Invalid C. Unrelated D. Dynamically typed
+>
+> - A. Equivalent
+> - B. Invalid
+> - C. Unrelated
+> - D. Dynamically typed
 
 <details><summary>Model answer</summary>
 
@@ -766,15 +826,11 @@ x, y, z are structurally equivalent; under name equivalence z differs).
 
 > When converting an L-attributed SDD into a syntax-directed translation
 > scheme (SDT), which rule governs the placement of semantic actions?
-> A. All semantic actions must be placed at the extreme right end of every
-> production body
-> B. An inherited attribute for a RHS symbol must be computed in an action
-> placed before that symbol, without referencing synthesized attributes of
-> symbols to the right of the action
-> C. Synthesized attributes of the LHS nonterminal must be computed before
-> any RHS symbols are parsed
-> D. Actions computing inherited attributes must be placed after the symbol
-> that uses them
+>
+> - A. All semantic actions must be placed at the extreme right end of every production body
+> - B. An inherited attribute for a RHS symbol must be computed in an action placed before that symbol, without referencing synthesized attributes of symbols to the right of the action
+> - C. Synthesized attributes of the LHS nonterminal must be computed before any RHS symbols are parsed
+> - D. Actions computing inherited attributes must be placed after the symbol that uses them
 
 <details><summary>Model answer</summary>
 
@@ -786,12 +842,13 @@ attribute of the head: action at the end of the body.
 
 ### Section A, Q9 (1 mark) — TAC for an expression · block 07
 
-> Which TAC correctly represents: `x = a + b * c`
+> Which TAC correctly represents:
 >
-> A. `t1 = a + b` / `x = t1 * c`
-> B. `t1 = b * c` / `t2 = a + t1` / `x = t2`
-> C. `t1 = a * c` / `x = t1 + b`
-> D. `t1 = a + c` / `x = t1 * b`
+>     x = a + b * c
+>
+> | A. | B. | C. | D. |
+> | --- | --- | --- | --- |
+> | `t1 = a + b`<br>`x = t1 * c` | `t1 = b * c`<br>`t2 = a + t1`<br>`x = t2` | `t1 = a * c`<br>`x = t1 + b` | `t1 = a + c`<br>`x = t1 * b` |
 
 <details><summary>Model answer</summary>
 
@@ -804,12 +861,11 @@ to `a`; each TAC line has at most one operator (Lecture 19 p. 6:
 ### Section A, Q10 (1 mark) — Dangling reference · block 09
 
 > What causes a dangling reference during run-time storage management?
-> A. Calling a recursive procedure without a base case
-> B. Returning a pointer or reference to a local variable whose activation
-> record is de-allocated upon procedure exit
-> C. Allocating an array whose size is known at compile time in the static
-> data area
-> D. Passing an expression instead of a variable using call-by-value
+>
+> - A. Calling a recursive procedure without a base case
+> - B. Returning a pointer or reference to a local variable whose activation record is de-allocated upon procedure exit
+> - C. Allocating an array whose size is known at compile time in the static data area
+> - D. Passing an expression instead of a variable using call-by-value
 
 <details><summary>Model answer</summary>
 
@@ -820,9 +876,14 @@ to `a`; each TAC line has at most one operator (Lecture 19 p. 6:
 
 ### Section B, Q1 (2.5 marks) — Counting temporaries · block 07
 
-> For the expression: `(a + b) * (c - d) / e`
+> For the expression:
+>
+>     (a + b) * (c - d) / e
+>
 > Assume one temporary is generated for every binary operation. How many
-> temporaries are needed? Your Answer: ____
+> temporaries are needed?
+>
+> Your Answer: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -842,7 +903,8 @@ t4 = t3 / e
 > A one-dimensional integer array A has starting base address baseA=1000,
 > first element index low=1, and element size width=4 bytes. Using the 1D
 > array address formula, what is the memory location of A[6]?
-> Your Answer: ____
+>
+> Your Answer: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -856,15 +918,13 @@ t4 = t3 / e
 > Consider the following code. What are the final values of n and m after
 > the revise(&n, m) function call finishes?
 >
-> ```c
-> void revise(int *x, int y)
-> { *x = *x + y; y = y * 2; *x = *x - y; }
+>     void revise(int *x, int y)
+>     { *x = *x + y; y = y * 2; *x = *x - y; }
 >
-> int main()
-> { int n = 9, m = 4; revise(&n, m); return 0; }
-> ```
+>     int main()
+>     { int n = 9, m = 4; revise(&n, m); return 0; }
 >
-> Your Answer: n = ____ ; m = ____
+> Your Answer: n = \_\_\_\_\_\_ ; m = \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -889,7 +949,8 @@ Changing the copy `y` never touches m.
 > identical existing nodes are reused rather than duplicated), how many total
 > nodes (operators + unique leaf operands) exist in the DAG for the
 > right-hand side expression (a + b) * (a + b) - (a + b)?
-> Your Answer: ____
+>
+> Your Answer: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -946,7 +1007,11 @@ pp. 1–6. Same format as Set A.
 ### Section A, Q1 (1 mark) — TAC operands · block 07
 
 > Which may appear as a TAC operand?
-> A. Constant B. Variable name C. Temporary D. All of these
+>
+> - A. Constant
+> - B. Variable name
+> - C. Temporary
+> - D. All of these
 
 <details><summary>Model answer</summary>
 
@@ -958,10 +1023,11 @@ compiler-generated temporary (Lecture 19, p. 9).
 ### Section A, Q2 (1 mark) — Halting Problem · block 08
 
 > The Halting Problem asks whether:
-> A. A program eventually halts on a given input
-> B. A DFA can be minimized
-> C. A grammar is ambiguous
-> D. A stack becomes empty
+>
+> - A. A program eventually halts on a given input
+> - B. A DFA can be minimized
+> - C. A grammar is ambiguous
+> - D. A stack becomes empty
 
 <details><summary>Model answer</summary>
 
@@ -973,7 +1039,11 @@ compiler-generated temporary (Lecture 19, p. 9).
 
 > In run-time environments, what does the environment map to storage
 > locations (l-values)?
-> A. R-values B. Variable names C. Machine registers D. Return addresses
+>
+> - A. R-values
+> - B. Variable names
+> - C. Machine registers
+> - D. Return addresses
 
 <details><summary>Model answer</summary>
 
@@ -987,12 +1057,11 @@ state: location → value (r-value).
 > In translating the boolean expression A && B into Three-Address Code (TAC)
 > using short-circuit evaluation, what happens immediately if the relational
 > check for A evaluates to false?
-> A. B is evaluated to a temporary, then the final result is discarded
-> B. The program halts immediately with a runtime error
-> C. Control jumps directly to the false exit label, completely bypassing
-> the evaluation of B
-> D. Both A and B are assigned to temporaries before jumping to the next
-> block
+>
+> - A. B is evaluated to a temporary, then the final result is discarded
+> - B. The program halts immediately with a runtime error
+> - C. Control jumps directly to the false exit label, completely bypassing the evaluation of B
+> - D. Both A and B are assigned to temporaries before jumping to the next block
 
 <details><summary>Model answer</summary>
 
@@ -1004,10 +1073,11 @@ is, so B's code is skipped.
 ### Section A, Q5 (1 mark) — Recognizable language · block 08
 
 > A language is recognizable if a Turing machine:
-> A. Halts on every input
-> B. Accepts members but may loop on non-members
-> C. Rejects every non-member immediately
-> D. Uses multiple tapes
+>
+> - A. Halts on every input
+> - B. Accepts members but may loop on non-members
+> - C. Rejects every non-member immediately
+> - D. Uses multiple tapes
 
 <details><summary>Model answer</summary>
 
@@ -1019,11 +1089,11 @@ is, so B's code is skipped.
 
 > What constitutes a single "configuration" of a Turing Machine during
 > computation?
-> A. The set of all possible states and the tape alphabet
-> B. The compiled source code of the Turing Machine's transition function
-> C. The current state, the current tape contents, and the current head
-> position
-> D. The memory addresses of the accept and reject states
+>
+> - A. The set of all possible states and the tape alphabet
+> - B. The compiled source code of the Turing Machine's transition function
+> - C. The current state, the current tape contents, and the current head position
+> - D. The memory addresses of the accept and reject states
 
 <details><summary>Model answer</summary>
 
@@ -1035,8 +1105,11 @@ is, so B's code is skipped.
 ### Section A, Q7 (1 mark) — Complement of decidable · block 08
 
 > If language L is decidable, what can be concluded about its complement?
-> A. It is undecidable B. It is also decidable C. It must be finite
-> D. It is only recognizable
+>
+> - A. It is undecidable
+> - B. It is also decidable
+> - C. It must be finite
+> - D. It is only recognizable
 
 <details><summary>Model answer</summary>
 
@@ -1048,8 +1121,11 @@ halts (Lecture 20, p. 15).
 ### Section A, Q8 (1 mark) — Stack frame contents · block 09
 
 > Which is most likely stored in a function's stack frame?
-> A. Return address B. Entire executable code C. Heap allocator metadata
-> D. Global data section
+>
+> - A. Return address
+> - B. Entire executable code
+> - C. Heap allocator metadata
+> - D. Global data section
 
 <details><summary>Model answer</summary>
 
@@ -1064,7 +1140,11 @@ locals and temporaries — Lecture 22, p. 3).
 > If a function alpha calls function beta, which memory structure is
 > strictly utilized to ensure the execution successfully returns to alpha
 > after beta completes?
-> A. Global data section B. Instruction cache C. Stack frame D. Heap memory
+>
+> - A. Global data section
+> - B. Instruction cache
+> - C. Stack frame
+> - D. Heap memory
 
 <details><summary>Model answer</summary>
 
@@ -1077,10 +1157,11 @@ holds the return address into alpha.
 
 > If a language L is Turing-recognizable, and its exact complement is also
 > Turing-recognizable, what can definitively be concluded?
-> A. L is Turing-decidable
-> B. L must be a finite regular language
-> C. L is undecidable
-> D. The languages violate Kleene's theorem
+>
+> - A. L is Turing-decidable
+> - B. L must be a finite regular language
+> - C. L is undecidable
+> - D. The languages violate Kleene's theorem
 
 <details><summary>Model answer</summary>
 
@@ -1092,9 +1173,15 @@ complement both recognizable).
 
 ### Section B, Q1 (2.5 marks) — Active stack frames · block 09
 
-> Suppose: main() calls A(); A() calls B(); B() calls C(). No function has
-> returned yet. How many active stack frames are present?
-> Your Answer: ____
+> Suppose:
+>
+>     main() calls A()
+>     A() calls B()
+>     B() calls C()
+>
+> No function has returned yet. How many active stack frames are present?
+>
+> Your Answer: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -1110,7 +1197,8 @@ bottom: main | A | B | C).
 > (where identical existing nodes are reused rather than duplicated), how
 > many total nodes (operators + unique leaf operands) exist in the DAG for
 > the right-hand side expression (p - q) * (p - q) + (p - q) / r?
-> Your Answer: ____
+>
+> Your Answer: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -1124,13 +1212,12 @@ and `/`) — 4. Total 3 + 4 = 7.
 
 > Trace the following code assuming Call-by-Reference parameter passing:
 >
-> ```c
-> void adjust(int *x, int *y) { *x = *x * 3; *y = *x - *y; }
-> int main() { int p = 4, q = 5; adjust(&p, &q); return 0; }
-> ```
+>     void adjust(int *x, int *y) { *x = *x * 3; *y = *x - *y; }
+>     int main() { int p = 4, q = 5; adjust(&p, &q); return 0; }
 >
 > After adjust(&p, &q) finishes, what are the final values of p and q?
-> Your Answer: p: ____, q: ____
+>
+> Your Answer: p: \_\_\_\_\_\_, q: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 
@@ -1151,7 +1238,8 @@ The second line uses the **updated** p (12), because both are references.
 > A two-dimensional array B[3][5] is stored in row-major order, indexed from
 > B[0][0]. Its base address is 2000 and each element occupies 4 bytes. What
 > is the address of B[2][3]?
-> Your Answer: ____
+>
+> Your Answer: \_\_\_\_\_\_
 
 <details><summary>Model answer</summary>
 

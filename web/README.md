@@ -47,6 +47,61 @@ A lesson switches to the v2 walkthrough when `lessons/<folder>/walk.json` exists
 the renderer against the fixture, build with `WALK_FIXTURE=<topic>` (for example
 `WALK_FIXTURE=b02 npm run build`); never set it for a real build.
 
+### Features (for walk.json writers)
+
+Everything below is optional and additive; a file written only against spec §7 still renders
+the same. `lib/walk/fixture.walk.json` (concept `engine2`) shows each feature; build with
+`WALK_FIXTURE=b02` to see it at `/compiler-design/learn/02-automata/?stage=walk`.
+
+**Stages**
+
+| Stage | Fields | Notes |
+|---|---|---|
+| `elements` | `items: El[]` | 1000×600 box, (x, y) is an element's centre. Types: `text code chip box slot label char stack`. |
+| `automaton` | `ref`, `layout?`, `input?`, `hidden?`, `dimmed?` | `input` draws a tape that `trace` reads. |
+| `table` | `ref`, `hidden?`, `dimmed?`, `reason?` | Small tables keep the roomy mono-32 look. Bigger ones auto-size: the font steps down to fit (never below 18), then long cells wrap at spaces; a `\n` in a cell forces a line break. Fits a 5×6 LL(1) table (27 px) and a 12-state SLR table with 9 columns (18 px). `reason` is one line under the table (marks allowed), id `reason`, so `set`/`mark`/`tone` work on it. |
+| `tree` | `ref`, `hidden?`, `dimmed?` | |
+
+Table data (`data.tables.<name>`): `cols`, `rows: [{head, cells}]` (the row heads are the row
+header column), `corner?` (its header), `split?` (ACTION/GOTO rule), and
+`groups?: [{label, span}]`, a header row over the column heads, e.g.
+`[{"label":"ACTION","span":6},{"label":"GOTO","span":3}]`. The spans must add up to the
+column count, and a rule is drawn between groups. Ids: cells `<head>:<col>`, row heads
+`<head>`, column heads `col:<col>`, groups `group:<label>`.
+
+**Element fields:** `id type text x y w? tone? hidden?` and `dimmed?: true`, which starts the
+element at 40% opacity (`undim` restores it). A `stack` element is a tray of chips, with the
+floor on the left and the top on the right (the instructor's notation). `text` holds the
+starting chips separated by spaces (`"$ E"`), with ids `<id>:0`, `<id>:1`, and so on.
+The default `w` is 360; give it room for the tallest stack (`npm run check` warns when the
+chips outgrow it). Single glyphs such as ✓, ε and ⇒ may be a little wider than the size formula; they are
+drawn centred on (x, y) and never clipped, and the box (and so the overlap check) is unchanged.
+
+**Moves** (each reveal's `moves`)
+
+| Move | Shape | What it does |
+|---|---|---|
+| appear, dim, undim, mark, unmark, hide | `{do, ids}` | As spec §6. On an automaton, `mark` on a state draws a dashed amber ring about 10 px outside the circle (one soft pulse in), so it never reads as an accepting double ring; marks on edges and elements are unchanged. |
+| group | `{do:"group", ids, into}` | Characters slide into a chip (elements). |
+| fly | `{do:"fly", id, to}` | Moves an element to a slot or element position (elements). |
+| trace | `{do:"trace", path}` | Lights ids in order; on an automaton, edges and states. |
+| **active** | `{do:"active", ids}` | Automaton only. Sets the whole current set of states, as in an NFA run: every listed state gets the same teal fill as the DFA's active state (a 300 ms fade). The set replaces the previous one; `[]` clears it. It sits alongside `trace` (a reveal may hold both) and does not move the tape. Use it instead of `mark` for live NFA branches: a `mark` ring around a single-ring state reads like an accepting double ring. `npm run check` rejects ids that are not states of the machine, repeats, and other stages. |
+| arrow | `{do:"arrow", from, to, label?}` | Draws an arrow. |
+| set | `{do:"set", id, text}` | Changes a text, cell or the `reason` line. |
+| **copy** | `{do:"copy", id, to, as}` | A duplicate of `id` flies to `to` (a slot/element id or an `[x, y]` point) as new element `as`; the original stays. A filled slot hides its outline. Later moves may name `as`. Elements only. |
+| **tone** | `{do:"tone", ids, tone}` | Changes tones mid-scene (`ink look reason trap exam muted`) with a 200 ms colour fade, e.g. a cell turning `trap` on a conflict. Elements (also stack chips and copies), table cells, groups, `reason`, and tree nodes. Not automata. |
+| **push** | `{do:"push", stack, text, id?}` | A chip slides onto the right (top) end of a `stack` element. The default id is `<stack>:<n>`, where n counts every chip the stack has had. |
+| **pop** | `{do:"pop", stack, count?}` | The top `count` chips (default 1) slide off the right. |
+
+**Widgets** (`try` scenes): `tokenizer {start}`, `regex {pattern, tests}`, `dfa {ref, start}`,
+and `grammar {ref, tab, parser?, input?}`. Grammar tabs: `"ff"` (FIRST/FOLLOW), `"ll1"`
+(the table), and `"trace"`. The trace tab lets the learner type an input (with spaces
+between tokens, or none, as in `id*id+id`) and step the parse row by row:
+Stack | Input | Action, with the stack top on the right. `parser` is
+`"ll1" | "slr" | "clr" | "lalr"` (default `"ll1"`); `input` is the starting string. The
+rows come from `ll1Trace` / `lrTrace` in `assets/grammar-engine.js`, and LR traces list the
+numbered rules r1…rn.
+
 ## Deploy (Vercel)
 
 - Use a **Git-connected** project. Set Root Directory to `web` and keep "Include

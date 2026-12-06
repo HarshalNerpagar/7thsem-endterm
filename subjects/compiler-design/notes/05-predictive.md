@@ -378,7 +378,7 @@ F  → ( E ) | id
 - FIRST(T) = FIRST(F T′) = FIRST(F) = { (, id } — F cannot vanish, so stop.
 - FIRST(E′) = { +, ε }.
 - FIRST(E) = FIRST(T E′) = FIRST(T) = { (, id }.
-- Right sides: FIRST(TE′) = {(, id}, FIRST(+TE′) = {+}, FIRST(FT′) = {(, id}, FIRST(*FT′) = {*}, FIRST((E)) = {(}, FIRST(id) = {id}, FIRST(ε) = {ε}.
+- Right sides: FIRST(TE′) = {(, id}, FIRST(+TE′) = {+}, FIRST(FT′) = {(, id}, FIRST(\*FT′) = {\*}, FIRST((E)) = {(}, FIRST(id) = {id}, FIRST(ε) = {ε}.
 
 **Step 4 — FOLLOW** [Lecture 10 p. 19]:
 
@@ -677,17 +677,19 @@ Final: `X → a X′ | f`, `X′ → b X″ | e`, `X″ → c | d` (verified LL(
 `X → XX | a`: α = X, β = a ⇒ `X → a X′`, `X′ → X X′ | ε`. Likewise `Y → b Y′`, `Y′ → Y Y′ | ε`.
 
 FIRST(X) = {a}, FIRST(X′) = {a, ε}, FIRST(Y) = {b}, FIRST(Y′) = {b, ε}.
+
 FOLLOW(S) = {$}; FOLLOW(X) = FIRST(X′) − ε ∪ FIRST(Y) ∪ FOLLOW(X′) = {a, b}; FOLLOW(X′) = FOLLOW(X) = {a, b}; FOLLOW(Y) = FOLLOW(Y′) = {b, $}.
 
 `X′ → X X′` goes in M[X′, a] (FIRST(X) = {a}). `X′ → ε` goes in M[X′, a] and M[X′, b] (FOLLOW(X′)). So **M[X′, a] has two rules** (also M[Y′, b]). Not LL(1): the grammar is ambiguous (Contest 1 Q1 proves it), and removing left recursion cannot remove ambiguity.
 
 </details>
 
-**Q5.** (from Re-Mid Set B Q1) For `S → M | O`, `M → i M e M | u`, `O → i T`, `T → M e O | S`: verify the given FOLLOW sets and decide whether the grammar is LL(1).
+**Q5.** (adapted from the Re-Mid Set B Q1 grammar; the paper asks for SLR, not LL(1)) For `S → M | O`, `M → i M e M | u`, `O → i T`, `T → M e O | S`: verify the given FOLLOW sets and decide whether the grammar is LL(1).
 
 <details><summary>Answer</summary>
 
 FIRST(M) = {i, u}, FIRST(O) = {i}, FIRST(S) = {i, u}, FIRST(T) = {i, u}.
+
 FOLLOW(S) = {$} (start; S at end of `T → S` adds FOLLOW(T) = FOLLOW(O) ⊆ FOLLOW(S) = {$}). FOLLOW(M): in `M → i M e M` M is followed by e; M last in `S → M`, `M → i M e M` adds FOLLOW(S) = {$} ⇒ {e, $}. FOLLOW(O) = FOLLOW(S) ∪ FOLLOW(T) = {$}. FOLLOW(T) = FOLLOW(O) = {$}. Matches the paper.
 
 Not LL(1): `S → M` and `S → O` both have i in FIRST ⇒ **M[S, i]** has two rules (FIRST/FIRST). Also M[T, i] and M[T, u] get `T → M e O` and `T → S`.

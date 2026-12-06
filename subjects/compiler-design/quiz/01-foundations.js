@@ -190,7 +190,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-01-13', block: '01', topic: 'Keywords, Identifiers, Literals, Operators', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Which lexeme is REJECTED by <code>num → digit⁺ ( . digit⁺ )? ( E (+|-)? digit⁺ )?</code>?',
+    prompt: 'Which lexeme is REJECTED by <code>num → digit⁺ ( . digit⁺ )? ( E ( + | - )? digit⁺ )?</code>?',
     options: ['<code>0.001</code>', '<code>6E4</code>', '<code>1.5E-3</code>', '<code>12.</code>'],
     answer: 3,
     why: 'The fraction part ( . digit⁺ ) is optional, but if the point is present at least one digit must follow it. 12. has nothing after the point.',
@@ -243,7 +243,7 @@ window.QUIZ_BANK.push(
     id: 'cd-01-16', block: '01', topic: 'Worked Token Pattern Examples', skill: 'produce',
     type: 'input',
     prompt: 'Over Σ = {a, b}, write a regular expression for all strings that <b>end with a</b>. Use <code>|</code> for union and <code>*</code> for star.',
-    accept: ['(a|b)*a', '(b|a)*a', '(a+b)*a', '(b+a)*a'],
+    accept: ['(a|b)*a', '(b|a)*a', '(a+b)*a', '(b+a)*a', '[ab]*a', '(b*a)+', '(b*a)(b*a)*'],
     why: '(a|b)* is "anything, including nothing", then the required final a. It accepts a, ba, aba and rejects ε, ab, bb.',
     source: 'Lecture 02 p. 10'
   }

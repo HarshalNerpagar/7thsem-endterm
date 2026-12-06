@@ -6,7 +6,7 @@
 // never show options or answers.
 
 import {
-  ArrowRight, BookOpen, CircleDot, Clock, DatabaseBackup, FlaskConical, GraduationCap, Hash, House,
+  ArrowRight, BookOpen, CircleDot, Clock, DatabaseBackup, FlaskConical, Footprints, GraduationCap, Hash, House,
   ListChecks, Monitor, Moon, NotebookText, Play, Repeat, ScrollText, Search, Sun, TriangleAlert,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -200,6 +200,7 @@ export function SearchCommand({ subjects }: { subjects: NavSubject[] }) {
       { id: "action:review", kind: "action", icon: Repeat, title: "Review due questions", href: href.practice(s, "review"), keywords: ["review", "spaced", "due", "practice"] },
       { id: "action:mixed", kind: "action", icon: ListChecks, title: "Mixed practice", href: href.practice(s, "mixed"), keywords: ["practice", "quiz", "mixed", "practice"] },
       { id: "action:today", kind: "action", icon: House, title: "Today", href: href.subject(s), keywords: ["dashboard", "home", "today"] },
+      { id: "action:walkthroughs", kind: "action", icon: Footprints, title: "Walkthroughs", href: href.walkthroughs(s), keywords: ["walkthrough", "walk", "lesson", "blocks", "resume"] },
       { id: "action:order", kind: "action", icon: GraduationCap, title: "Best order", href: href.order(s), keywords: ["learn", "order", "plan", "roadmap"] },
       { id: "action:papers", kind: "action", icon: ScrollText, title: "Past papers", href: href.papers(s), keywords: ["papers", "exam", "mid", "contest"] },
       { id: "action:rev-min", kind: "action", icon: BookOpen, title: "Revise: 30-minute sheet", href: href.revise(s, "minutes"), keywords: ["revise", "revision", "sheet", "minutes", "cheat"] },

@@ -26,7 +26,7 @@ window.QUIZ_BANK.push(
       2: 'Allocator metadata (block sizes, free lists) lives in the heap itself.',
       3: 'Globals live in the static data segment for the whole run, not in a per-call frame.'
     },
-    source: 'Contest 2 Set B Q8'
+    source: 'Contest 2 Set B Section A Q8'
   },
   {
     id: 'cd-09-03', block: '09', topic: 'Stack frame structure — return address, saved registers, locals', skill: 'produce',
@@ -99,7 +99,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-09-08', block: '09', topic: 'Calling convention — argument passing', skill: 'produce',
     type: 'input',
-    prompt: '<code>void revise(int *x, int y) { *x = *x + y; y = y * 2; *x = *x - y; }</code><br><code>int n = 9, m = 4; revise(&amp;n, m);</code><br>Give the final values as <code>n,m</code> (e.g. <code>1,2</code>).',
+    prompt: 'What are the final values of n and m after the <code>revise(&amp;n, m)</code> call finishes?<pre>void revise(int *x, int y)\n{ *x = *x + y; y = y * 2; *x = *x - y; }\n\nint main()\n{ int n = 9, m = 4; revise(&amp;n, m); return 0; }</pre>Give the final values as <code>n,m</code> (e.g. <code>1,2</code>).',
     accept: ['5,4'],
     why: 'x points to n, but y is a copy of m. n = 9 + 4 = 13. Then y = 8 (only the copy changes). n = 13 − 8 = 5. m stays 4.',
     source: 'Contest 2 Set A Section B Q3'
@@ -121,7 +121,7 @@ window.QUIZ_BANK.push(
       2: 'Returning &i as int* is type-correct. The bug appears only at run time.',
       3: 'i is an automatic (stack) local. If it were static, the pointer would stay valid.'
     },
-    source: 'Lecture 22 p. 13; Contest 2 Set A Q10'
+    source: 'Lecture 22 p. 13 (related: Contest 2 Set A Section A Q10)'
   },
   {
     id: 'cd-09-10', block: '09', topic: 'Calling convention — caller-saved vs. callee-saved registers', skill: 'explain',
@@ -145,12 +145,12 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-09-11', block: '09', topic: 'IR-to-assembly mapping — arithmetic ops', skill: 'recognize',
     type: 'mcq',
-    prompt: 'Which is the naive MIPS-like translation of the TAC <code>x = y + 5</code>?',
+    prompt: 'Which is the naive MIPS-like translation of the TAC <code>x = y + 5</code>? (x and y are variables in memory; <code>LD</code> loads, <code>ST</code> stores, <code>ADDI</code> adds a constant.)',
     options: [
-      '<code>LD R1, y; ADDI R1, R1, 5; ST x, R1</code>',
-      '<code>LD R1, y; LD R2, 5; ADD R1, R1, R2; ST x, R1</code>',
-      '<code>ADDI x, y, 5</code>',
-      '<code>LD R1, y; ADDI R1, R1, 5; LD x, R1</code>'
+      '<pre>LD   R1, y\nADDI R1, R1, 5\nST   x, R1</pre>',
+      '<pre>LD   R1, y\nLD   R2, 5\nADD  R1, R1, R2\nST   x, R1</pre>',
+      '<pre>ADDI x, y, 5</pre>',
+      '<pre>LD   R1, y\nADDI R1, R1, 5\nLD   x, R1</pre>'
     ],
     answer: 0,
     why: 'Load y into a register, add the constant with the immediate form ADDI, then store the result into x.',
@@ -179,7 +179,7 @@ window.QUIZ_BANK.push(
     id: 'cd-09-13', block: '09', topic: 'Live range analysis', skill: 'produce',
     type: 'input',
     prompt: 'Block: <pre>1: x = 10\n2: a = 1\n3: b = 2\n4: c = 3\n5: s = a + b\n6: t = s * c\n7: r = t + x\n8: return r</pre>Write the set of variables live <b>after</b> statement 5 (comma-separated).',
-    accept: ['s,c,x'],
+    accept: ['s, c, x'],
     set: true,
     why: 'Working backwards: live-in(7) = {t, x}, so live-in(6) = {s, c, x}. That is live-out(5). a and b died at statement 5, their last use.',
     source: 'Lecture 26 p. 5'
@@ -187,7 +187,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-09-14', block: '09', topic: 'Interference graph construction', skill: 'produce',
     type: 'input',
-    prompt: 'For the same block (Lecture 26 running example), join each defined variable to every other variable live after its definition. How many edges does the interference graph have? (number)',
+    prompt: 'Lecture 26 running example:<pre>1: x = 10\n2: a = 1\n3: b = 2\n4: c = 3\n5: s = a + b\n6: t = s * c\n7: r = t + x\n8: return r</pre>Build the interference graph: at each statement <code>v = …</code>, join v to every other variable that is live after that statement. How many edges does the graph have? Type a number.',
     accept: ['9'],
     why: 'x, a, b and c are all live after line 4, which gives 6 edges. s–x and s–c come from line 5 and t–x from line 6. Total 9; s is not joined to a or b.',
     source: 'Lecture 26 p. 5'
@@ -195,7 +195,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-09-15', block: '09', topic: 'Graph coloring — k-colorability and register assignment', skill: 'explain',
     type: 'mcq',
-    prompt: 'In the running example, x, a, b and c are all live after <code>c = 3</code>. With k = 3 registers, what follows?',
+    prompt: 'Lecture 26 running example:<pre>1: x = 10\n2: a = 1\n3: b = 2\n4: c = 3\n5: s = a + b\n6: t = s * c\n7: r = t + x\n8: return r</pre>After line 4 (<code>c = 3</code>), x, a, b and c are all live at the same time, so they are all joined to each other in the interference graph. With k = 3 registers, what follows?',
     options: [
       'The graph is 3-colourable, because each node has degree at most 5',
       'The graph is not 3-colourable, because x, a, b, c form a 4-clique, so one variable must be spilled',
@@ -247,7 +247,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-09-18', block: '09', topic: 'Bytecode instruction set design', skill: 'recognize',
     type: 'mcq',
-    prompt: 'In the course\'s small stack instruction set, what is the stack effect of <code>LT</code>?',
+    prompt: 'In the course\'s small stack instruction set, each instruction has a <b>stack effect</b> written <code>(before → after)</code>: the values it takes off the top of the stack, then the values it puts back. For example ADD is <code>(a b → a+b)</code>. What is the stack effect of <code>LT</code> (less than)?',
     options: ['(a b → a+b)', '(a b → 1 if a &lt; b else 0)', '(a → ), jumps if a is 0', '( → n), pushes a constant'],
     answer: 1,
     why: 'Comparison instructions LT, LE, EQ, NE pop two values and push 1 or 0.',
@@ -263,10 +263,10 @@ window.QUIZ_BANK.push(
     type: 'mcq',
     prompt: 'Which stack bytecode correctly implements the TAC <code>x = y - z</code>?',
     options: [
-      '<code>LOAD z; LOAD y; SUB; STORE x</code>',
-      '<code>LOAD y; LOAD z; SUB; STORE x</code>',
-      '<code>SUB y, z; STORE x</code>',
-      '<code>LOAD y; LOAD z; STORE x; SUB</code>'
+      '<pre>LOAD z\nLOAD y\nSUB\nSTORE x</pre>',
+      '<pre>LOAD y\nLOAD z\nSUB\nSTORE x</pre>',
+      '<pre>SUB y, z\nSTORE x</pre>',
+      '<pre>LOAD y\nLOAD z\nSTORE x\nSUB</pre>'
     ],
     answer: 1,
     why: 'Push the operands left to right, apply the operation, store the result: LOAD y; LOAD z; SUB; STORE x.',

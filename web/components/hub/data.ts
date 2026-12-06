@@ -40,7 +40,7 @@ export function getHubSubject(id: string): HubSubject {
         readMinutes: note ? Math.max(5, Math.round(words(note.html) / 200)) : 0,
         legacy: b.lessons.flatMap((l) => (l.legacy ? [l.legacy] : [])),
         lesson: lesson
-          ? { topic: lesson.topic, title: lesson.title, steps: lesson.steps.length, hasVideo: Boolean(lesson.video) }
+          ? { topic: lesson.topic, title: lesson.title, steps: lesson.steps.length, hasVideo: Boolean(lesson.video), walkMinutes: lesson.walkTime.minutes }
           : null,
       };
     }),

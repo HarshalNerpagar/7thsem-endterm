@@ -98,7 +98,8 @@
   }
   code, kbd, pre, samp, .sym {
     font-family: var(--font-mono);
-    font-feature-settings: normal;
+    font-feature-settings: "liga" 0, "calt" 0;
+    font-variant-ligatures: none;
   }
 }
 
@@ -107,5 +108,13 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Code text must show >=, <=, |-, ==, <<, || exactly as typed: no ligatures. */
+@layer base {
+  .font-mono, .font-mono *, .lesson-board, .lesson-board *, [data-walk-stage], [data-walk-stage] * {
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
   }
 }

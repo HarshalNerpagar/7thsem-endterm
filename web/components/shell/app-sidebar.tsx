@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BookOpen, Check, ChevronsUpDown, DatabaseBackup, FileText, FlaskConical, GraduationCap, House, ListChecks, ListOrdered,
+  BookOpen, Check, ChevronsUpDown, DatabaseBackup, FileText, FlaskConical, Footprints, GraduationCap, House, ListChecks, ListOrdered,
   NotebookText,
 } from "lucide-react";
 import Link from "next/link";
@@ -85,6 +85,7 @@ export function AppSidebar({ subjects }: { subjects: NavSubject[] }) {
   const nav = [
     { label: "Today", icon: House, to: href.subject(subject.id), active: parsed.section === "today" },
     { label: "Learn", icon: GraduationCap, to: learnBlock ? href.learn(subject.id, learnBlock.slug) : href.order(subject.id), active: parsed.section === "learn" },
+    { label: "Walkthroughs", icon: Footprints, to: href.walkthroughs(subject.id), active: parsed.section === "walkthroughs" },
     { label: "Notes", icon: NotebookText, to: href.notes(subject.id, notesBlock), active: parsed.section === "notes" },
     { label: "Practice", icon: ListChecks, to: href.practice(subject.id, "mixed"), active: parsed.section === "practice" },
     { label: "Revise", icon: BookOpen, to: href.revise(subject.id, "day"), active: parsed.section === "revise" },

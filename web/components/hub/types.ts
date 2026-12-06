@@ -23,7 +23,7 @@ export interface HubBlock {
   /** Legacy topic ids of every lesson link (v1 counts any `completed` one as studied). */
   legacy: string[];
   /** The block's primary lesson, served at /[s]/learn/[block]. */
-  lesson: { topic: string; title: string; steps: number; hasVideo: boolean } | null;
+  lesson: { topic: string; title: string; steps: number; hasVideo: boolean; walkMinutes: number } | null;
 }
 
 export interface HubQuestion {

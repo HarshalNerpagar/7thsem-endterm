@@ -2,7 +2,7 @@
 // moves, automaton edge grouping and tree layout. No imports beyond types, so this
 // runs in Next, the check script and `node --test`.
 
-import type { Concept, Machine, ScenePos, Stage, Table, TreeNode, Walk, WalkData } from "./types.ts";
+import type { Concept, El, Machine, Scene, ScenePos, Stage, Table, TreeNode, Walk, WalkData } from "./types.ts";
 
 export const BOX_W = 1000;
 export const BOX_H = 600;
@@ -54,8 +54,13 @@ export function machineLayout(machine: Machine, override?: Record<string, [numbe
 export const cellId = (head: string, col: string) => `${head}:${col}`;
 export const colId = (col: string) => `col:${col}`;
 
+export const groupId = (label: string) => `group:${label}`;
+/** The line drawn under a table stage (`reason`). */
+export const REASON_ID = "reason";
+
 export function tableIds(table: Table): string[] {
   const ids: string[] = [];
+  for (const g of table.groups ?? []) ids.push(groupId(g.label));
   for (const c of table.cols) ids.push(colId(c));
   for (const r of table.rows) {
     ids.push(r.head);
@@ -129,7 +134,11 @@ export function resolveStage(stage: Stage, data: WalkData | undefined): Resolved
 export function stageIds(stage: Stage, data: WalkData | undefined): Set<string> {
   const r = resolveStage(stage, data);
   switch (stage.kind) {
-    case "elements": return new Set(stage.items.map((i) => i.id));
+    case "elements": {
+      const ids = new Set(stage.items.map((i) => i.id));
+      for (const el of stage.items) if (el.type === "stack") for (const c of stackStart(el)) ids.add(c.id);
+      return ids;
+    }
     case "automaton": {
       if (!r.machine) return new Set();
       const ids = new Set(r.machine.states);
@@ -137,7 +146,12 @@ export function stageIds(stage: Stage, data: WalkData | undefined): Set<string> 
       if (stage.input !== undefined) [...stage.input].forEach((_, i) => ids.add(`tape:${i}`));
       return ids;
     }
-    case "table": return new Set(r.table ? tableIds(r.table) : []);
+    case "table": {
+      if (!r.table) return new Set();
+      const ids = new Set(tableIds(r.table));
+      if (stage.reason !== undefined) ids.add(REASON_ID);
+      return ids;
+    }
     case "tree": return new Set(r.tree ? layoutTree(r.tree).map((n) => n.id) : []);
   }
 }
@@ -185,7 +199,9 @@ export function glossaryKey(glossary: Record<string, string>, term: string): str
  * Box size of an element (x, y is its CENTRE). Matches the block 01 writer's
  * verify_walk.mjs sizeOf(), which checks layouts for overlap with these numbers:
  * char 40×52 · chip max(56, 18/char + 28)×52 · code 18/char + 16 ×48 · box 12/char + 40 ×64 ·
- * slot 120×52 · text 12/char ×34 · label 10.5/char ×28; `w` overrides the width.
+ * slot 120×52 · text 12/char ×34 · label 10.5/char ×28 · stack 360×64; `w` overrides the width.
+ * Single glyphs (✓, ε, ⇒) may draw a little wider than these boxes: the renderer centres
+ * them on (x, y) and never clips them, so the overlap check stays the same.
  */
 export function elSize(type: string, text: string, w?: number): { w: number; h: number } {
   const n = Array.from(text).length;
@@ -197,6 +213,144 @@ export function elSize(type: string, text: string, w?: number): { w: number; h: 
     case "slot": return { w: w ?? 120, h: 52 };
     case "text": return { w: w ?? n * 12, h: 34 };
     case "label": return { w: w ?? n * 10.5, h: 28 };
+    case "stack": return { w: w ?? 360, h: 64 };
     default: return { w: w ?? 0, h: 0 };
   }
+}
+
+// ---------------------------------------------------------------- stack
+
+/** Stack chips: mono 26 box-px (15.6 per character), 44 tall, 6 apart, 14 in from the floor. */
+export const STACK = { chipH: 44, gap: 6, pad: 14, perChar: 15.6, minW: 44, extra: 22 } as const;
+
+export const stackChipW = (text: string) => Math.max(STACK.minW, Array.from(text).length * STACK.perChar + STACK.extra);
+
+/** The starting chips of a stack element: `text` split on spaces, ids `<id>:0`, `<id>:1`, ... */
+export function stackStart(el: Pick<El, "id" | "text">): { id: string; text: string }[] {
+  return el.text.split(/\s+/).filter(Boolean).map((text, i) => ({ id: `${el.id}:${i}`, text }));
+}
+
+/** Left edge of each chip, in px from the stack's left side. */
+export function stackOffsets(texts: readonly string[]): number[] {
+  const out: number[] = [];
+  let left: number = STACK.pad;
+  for (const t of texts) { out.push(left); left += stackChipW(t) + STACK.gap; }
+  return out;
+}
+
+/** Width the chips need, from the floor to the right end of the top chip. */
+export function stackWidth(texts: readonly string[]): number {
+  return STACK.pad + texts.reduce((n, t, i) => n + stackChipW(t) + (i ? STACK.gap : 0), 0) + STACK.pad;
+}
+
+/**
+ * Ids that moves in this scene create: `copy … as`, and `push` chips (explicit `id`, else
+ * `<stack>:<n>` where n counts every chip the stack has had, starting chips included).
+ */
+export function createdIds(scene: Scene): string[] {
+  const out: string[] = [];
+  const seq = new Map<string, number>();
+  if (scene.stage.kind === "elements") for (const el of scene.stage.items) if (el.type === "stack") seq.set(el.id, stackStart(el).length);
+  for (const r of scene.reveals) for (const m of r.moves ?? []) {
+    if (m.do === "copy") out.push(m.as);
+    if (m.do === "push") {
+      const n = seq.get(m.stack) ?? 0;
+      seq.set(m.stack, n + 1);
+      out.push(m.id ?? `${m.stack}:${n}`);
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- table fit
+
+/**
+ * How a table stage is drawn. "classic" is the original look (mono 32, roomy cells), kept
+ * whenever it fits, so older walk.json tables render as before. Otherwise "fit": the font
+ * steps down (never below 18) until the table fits the box; at 18, long cells wrap at spaces
+ * (each column gets a cap in characters). `overflow` means even that was not enough; the
+ * renderer then scales the whole table down rather than clip it.
+ */
+export type TableFit =
+  | { mode: "classic" }
+  | { mode: "fit"; font: number; padX: number; padY: number; lineH: number; caps: (number | null)[]; overflow: boolean; width: number; height: number };
+
+export const TABLE_BOX = { w: BOX_W - 48, h: BOX_H - 48, reasonH: 62, minFont: 18, maxFont: 32 } as const;
+
+const glyphs = (s: string) => Array.from(s).length;
+/** Longest line of a cell, in characters ("\n" breaks a line). */
+const longestLine = (s: string) => Math.max(0, ...s.split("\n").map(glyphs));
+const longestWord = (s: string) => Math.max(0, ...s.split(/\s+/).map(glyphs));
+
+/** Greedy word wrap of `s` to `cap` characters a line; returns the line count. */
+export function wrapLines(s: string, cap: number | null): number {
+  let lines = 0;
+  for (const para of s.split("\n")) {
+    if (cap === null) { lines += 1; continue; }
+    let line = 0;
+    let count = 1;
+    for (const word of para.split(/\s+/).filter(Boolean)) {
+      const w = glyphs(word);
+      if (line === 0) line = w;
+      else if (line + 1 + w <= cap) line += 1 + w;
+      else { count += 1; line = w; }
+    }
+    lines += count;
+  }
+  return lines;
+}
+
+export function fitTable(table: Table, opts: { reason?: boolean } = {}): TableFit {
+  const availH = TABLE_BOX.h - (opts.reason ? TABLE_BOX.reasonH : 0);
+  const cols = table.cols;
+  const columns = cols.map((c, i) => [c, ...table.rows.map((r) => r.cells[i] ?? "")]);
+  const headCol = [table.corner ?? "", ...table.rows.map((r) => r.head)];
+  const multiline = columns.some((col) => col.some((t) => t.includes("\n")));
+
+  // classic: px 20, py 12, mono 32 (19.2 per char), td min 120, rows about 73 tall.
+  if (!table.groups && !multiline) {
+    const cw = (t: string) => glyphs(t) * 19.2 + 40;
+    const width = Math.max(...headCol.map(cw)) + columns.reduce((n, col) => n + Math.max(120, ...col.map(cw)), 0);
+    const height = (table.rows.length + 1) * 73;
+    if (width <= TABLE_BOX.w && height <= availH) return { mode: "classic" };
+  }
+
+  const measure = (font: number, caps: (number | null)[]) => {
+    const ch = font * 0.6;
+    const padX = Math.round(font * 0.5);
+    const padY = Math.round(font * 0.28);
+    const lineH = Math.round(font * 1.3);
+    const headW = Math.max(...headCol.map((t) => longestLine(t) * ch)) + 2 * padX;
+    let width = headW;
+    columns.forEach((col, i) => {
+      const cap = caps[i] ?? null;
+      const natural = Math.max(...col.map(longestLine));
+      width += Math.max(2.2 * font, Math.min(natural, cap ?? natural) * ch + 2 * padX);
+    });
+    const rowH = (cells: string[]) => Math.max(1, ...cells.map((t, i) => wrapLines(t, caps[i] ?? null))) * lineH + 2 * padY + 1;
+    let height = rowH(cols) + 1 + table.rows.reduce((n, r) => n + rowH(r.cells), 0);
+    if (table.groups) height += Math.round(font * 0.8 * 1.3) + 2 * padY + 1;
+    return { padX, padY, lineH, width, height };
+  };
+
+  const none = cols.map(() => null);
+  for (let font: number = TABLE_BOX.maxFont - 1; font >= TABLE_BOX.minFont; font--) {
+    const m = measure(font, none);
+    if (m.width <= TABLE_BOX.w && m.height <= availH) return { mode: "fit", font, caps: none, overflow: false, ...m };
+  }
+  // At the minimum font, wrap: shrink the widest wrappable column a character at a time.
+  const font = TABLE_BOX.minFont;
+  const caps: (number | null)[] = columns.map((col) => Math.max(...col.map(longestLine)));
+  const floor = columns.map((col) => Math.max(...col.map(longestWord)));
+  let m = measure(font, caps);
+  while (m.width > TABLE_BOX.w) {
+    let pick = -1;
+    caps.forEach((c, i) => { if (c !== null && c > floor[i]! && (pick < 0 || c > caps[pick]!)) pick = i; });
+    if (pick < 0) break;
+    caps[pick] = caps[pick]! - 1;
+    m = measure(font, caps);
+  }
+  const natural = columns.map((col) => Math.max(...col.map(longestLine)));
+  const finalCaps = caps.map((c, i) => (c !== null && c < natural[i]! ? c : null));
+  return { mode: "fit", font, caps: finalCaps, overflow: m.width > TABLE_BOX.w || m.height > availH, ...m };
 }

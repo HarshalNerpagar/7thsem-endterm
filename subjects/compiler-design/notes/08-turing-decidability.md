@@ -568,7 +568,7 @@ Final tape ▷baa⊔: every a became b and every b became a. 7 steps.
 
 </details>
 
-2. Fill the blanks: (i) A language accepted by a TM that halts on every input is called ____ (also ____). (ii) If L is recognizable and L̄ is recognizable, then L is ____. (iii) If L is RE but not recursive, L̄ is ____.
+2. Fill the blanks: (i) A language accepted by a TM that halts on every input is called \_\_\_\_ (also \_\_\_\_). (ii) If L is recognizable and L̄ is recognizable, then L is \_\_\_\_. (iii) If L is RE but not recursive, L̄ is \_\_\_\_.
 
 <details><summary>Answer</summary>
 

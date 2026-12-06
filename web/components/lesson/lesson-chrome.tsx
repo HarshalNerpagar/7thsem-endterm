@@ -33,7 +33,7 @@ const TICK_LABEL: Record<PredictStatus, string> = {
 // ---------------------------------------------------------------- header
 
 export function StageHeader({
-  base, stage, stageHrefs, chapterTitle, step, total, onSteps, onHelp, fullscreen, onFullscreen, navigate, extra,
+  base, stage, stageHrefs, chapterTitle, step, total, onSteps, onHelp, fullscreen, onFullscreen, navigate, extra, walkLength,
 }: {
   base: string;
   stage: Stage;
@@ -48,6 +48,8 @@ export function StageHeader({
   navigate: (href: string) => void;
   /** Extra header actions (the v2 walkthrough's Glossary button). */
   extra?: ReactNode;
+  /** Expected walkthrough length ("about 45 min · 14 concepts"), shown on the Walk through stage. */
+  walkLength?: string | null;
 }) {
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2" data-base={base}>
@@ -71,7 +73,11 @@ export function StageHeader({
         <p className="min-w-0 truncate text-sm text-muted-foreground tabular-nums" data-testid="where">
           {chapterTitle && <span>{chapterTitle} · </span>}
           <span aria-label={`Step ${step} of ${total}`}>{step}/{total}</span>
+          {walkLength && <span> · {walkLength}</span>}
         </p>
+      )}
+      {step === null && stage === "walk" && walkLength && (
+        <p className="min-w-0 truncate text-sm text-muted-foreground tabular-nums" data-testid="walk-length">{walkLength}</p>
       )}
       <div className="ml-auto flex items-center gap-1">
         {extra}

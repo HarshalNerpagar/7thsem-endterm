@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { elSize } from "@/lib/walk/model";
+import { elSize, STACK, stackChipW, stackOffsets } from "@/lib/walk/model";
 import type { El, Tone } from "@/lib/walk/types";
 import type { StageState } from "@/lib/walk/stage-state";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ const TYPE_CLASS: Record<El["type"], string> = {
   label: "justify-center text-[19px] leading-none font-medium text-muted-foreground",
   box: "justify-center rounded-xl border-2 border-border px-2 text-center text-[21px] leading-tight",
   slot: "justify-center rounded-lg border-2 border-dashed border-border/90 font-mono text-[30px] text-muted-foreground",
+  stack: "justify-start",
 };
 
 const TONE_CLASS: Record<Tone, Record<"filled" | "plain", string>> = {
@@ -32,6 +33,49 @@ const TONE_CLASS: Record<Tone, Record<"filled" | "plain", string>> = {
 };
 
 const filled = (t: El["type"]) => t === "char" || t === "chip" || t === "code" || t === "box" || t === "slot";
+
+const COLOR_TRANSITION = "background-color 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out";
+
+/** A `stack` element: a floor on the left, chips left to right, top on the right. */
+function StackTray({ el, state, instant }: { el: El; state: StageState; instant: boolean }) {
+  const chips = state.items[el.id]?.chips ?? [];
+  const texts = chips.map((id) => state.items[id]?.text ?? "");
+  const offsets = stackOffsets(texts);
+  const placed = chips.map((id, i) => ({ id, text: texts[i]!, w: stackChipW(texts[i]!), at: offsets[i]! }));
+  return (
+    <>
+      {/* the floor: bottom rule and a left wall; the right end stays open */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-[4px] left-0 w-[3px] rounded-full bg-muted-foreground/70" />
+      <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 left-0 h-[3px] rounded-full bg-muted-foreground/70" />
+      <AnimatePresence initial={false}>
+        {placed.map((c) => {
+          const s = state.items[c.id];
+          const tone = s?.tone ?? "ink";
+          return (
+            <motion.span
+              key={c.id}
+              data-chip={c.id}
+              data-mark={s?.mark || undefined}
+              className={cn(
+                "absolute top-[8px] inline-flex items-center justify-center rounded-lg border border-border bg-muted font-mono text-[26px] font-semibold whitespace-nowrap",
+                TONE_CLASS[tone].filled,
+                state.trace.lit === c.id && "border-focus-border bg-focus-mark text-focus",
+              )}
+              style={{ width: c.w, height: STACK.chipH, left: 0, transition: instant ? "none" : COLOR_TRANSITION }}
+              initial={{ opacity: 0, x: c.at + 40 }}
+              animate={{ opacity: s?.dim ? 0.4 : 1, x: c.at }}
+              exit={{ opacity: 0, x: c.at + 40, transition: { duration: instant ? 0 : 0.28, ease: [0.4, 0, 1, 1] } }}
+              transition={{ x: moveTransition(instant), opacity: fadeTransition(instant) }}
+            >
+              {c.text}
+              <MarkRing on={Boolean(s?.mark)} instant={instant} radius={10} inset={5} />
+            </motion.span>
+          );
+        })}
+      </AnimatePresence>
+    </>
+  );
+}
 
 interface Size { w: number; h: number }
 
@@ -54,28 +98,41 @@ function anchor(a: { x: number; y: number }, s: Size, b: { x: number; y: number 
 export function ElementsStage({
   items, state, instant,
 }: { items: El[]; state: StageState; instant: boolean }) {
-  const sizeOf = (el: El): Size => elSize(el.type, state.items[el.id]?.text ?? el.text, el.w);
-  const sizes: Record<string, Size> = Object.fromEntries(items.map((el) => [el.id, sizeOf(el)]));
+  // Elements made by `copy`: the source element again, under the new id.
+  const source = new Map(items.map((el) => [el.id, el]));
+  const copies: El[] = [];
+  for (const [id, s] of Object.entries(state.items)) {
+    if (!s.copyOf || source.has(id)) continue;
+    const from = source.get(s.copyOf) ?? copies.find((c) => c.id === s.copyOf);
+    if (from) copies.push({ ...from, id, hidden: false, dimmed: false });
+  }
+  const all = copies.length ? [...items, ...copies] : items;
+  const sizeOf = (el: El): Size => {
+    const text = state.items[el.id]?.text ?? el.text;
+    return elSize(el.type, text, el.w);
+  };
+  const sizes: Record<string, Size> = Object.fromEntries(all.map((el) => [el.id, sizeOf(el)]));
 
   /** Top-left corner from the (possibly moved) centre. */
   const at = (el: El) => {
     const { w, h } = sizes[el.id]!;
     return { x: (state.items[el.id]?.x ?? el.x) - w / 2, y: (state.items[el.id]?.y ?? el.y) - h / 2 };
   };
-  const byId = new Map(items.map((el) => [el.id, el]));
+  const byId = new Map(all.map((el) => [el.id, el]));
   const pointer = state.trace.pointer ? byId.get(state.trace.pointer) : undefined;
 
   return (
     <>
       <AnimatePresence initial={false}>
-        {items.map((el) => {
+        {all.map((el) => {
           const s = state.items[el.id];
           const hidden = s?.hidden ?? false;
           const dim = s?.dim ?? false;
           const lit = state.trace.lit === el.id;
           const visited = state.trace.visited.includes(el.id);
           const { x, y } = at(el);
-          const tone = el.tone ?? (el.type === "label" ? "muted" : "ink");
+          const tone = s?.tone ?? el.tone ?? (el.type === "label" ? "muted" : "ink");
+          const isStack = el.type === "stack";
           const text = s?.text ?? el.text;
           const isSpace = el.type === "char" && text === " ";
           return (
@@ -85,6 +142,8 @@ export function ElementsStage({
               data-hidden={hidden || undefined}
               data-mark={s?.mark || undefined}
               data-lit={lit || undefined}
+              data-copy-of={s?.copyOf}
+              data-tone={s?.tone}
               className={cn(
                 "absolute top-0 left-0 inline-flex items-center whitespace-nowrap",
                 TYPE_CLASS[el.type],
@@ -93,16 +152,19 @@ export function ElementsStage({
                 lit && "border-focus-border bg-focus-mark text-focus",
                 hidden && "pointer-events-none",
               )}
-              style={{ width: sizes[el.id]!.w, height: sizes[el.id]!.h, transition: instant ? "none" : "background-color 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out" }}
+              style={{ width: sizes[el.id]!.w, height: sizes[el.id]!.h, transition: instant ? "none" : COLOR_TRANSITION }}
               initial={{ opacity: 0, x, y: y + 8 }}
               animate={{ opacity: hidden ? 0 : dim ? 0.4 : 1, x, y: hidden ? y + 8 : y }}
               exit={{ opacity: 0, transition: { duration: instant ? 0 : 0.18 } }}
               transition={{ x: moveTransition(instant), y: moveTransition(instant), opacity: fadeTransition(instant) }}
             >
+              {isStack ? <StackTray el={el} state={state} instant={instant} /> : (
               <AnimatePresence mode="popLayout" initial={false}>
+                {/* shrink-0 + justify-center: a glyph wider than its elSize box (✓, ε, ⇒) overflows
+                    evenly on both sides, so it stays centred on (x, y) and is never clipped. */}
                 <motion.span
                   key={text}
-                  className={cn(isSpace && "text-muted-foreground/70")}
+                  className={cn("shrink-0 text-center", isSpace && "text-muted-foreground/70")}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -111,7 +173,8 @@ export function ElementsStage({
                   {isSpace ? "·" : text}
                 </motion.span>
               </AnimatePresence>
-              <MarkRing on={Boolean(s?.mark)} instant={instant} radius={el.type === "box" ? 14 : 10} />
+              )}
+              {!isStack && <MarkRing on={Boolean(s?.mark)} instant={instant} radius={el.type === "box" ? 14 : 10} />}
             </motion.div>
           );
         })}

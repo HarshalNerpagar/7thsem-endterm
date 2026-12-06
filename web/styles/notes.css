@@ -76,7 +76,8 @@
   background: var(--muted);
   border-radius: 4px;
   padding: 0.1em 0.35em;
-  font-feature-settings: normal;
+  font-feature-settings: "liga" 0, "calt" 0;
+    font-variant-ligatures: none;
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }

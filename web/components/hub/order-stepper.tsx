@@ -76,6 +76,7 @@ export function OrderStepper({ subject }: { subject: HubSubject }) {
                 <p className="text-xs text-muted-foreground tabular-nums">
                   {isNext && <span className="mr-1.5 font-semibold tracking-[.06em] text-focus uppercase">Next up</span>}
                   Block {b.id} · film {o.film}
+                  {b.lesson && <> · walkthrough about {b.lesson.walkMinutes} min</>}
                   {hydrated && st && " · studied ✓"}
                   {hydrated && pr && " · practised ✓"}
                 </p>

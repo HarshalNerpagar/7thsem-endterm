@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 
 import { LEGACY_TOPICS, isLegacyTopic, lessonFile, topicFromHref } from "../legacy-topics.ts";
 import { mediaUrl } from "../media.ts";
+import { classicWalkTime, walkTime } from "./walk-time.ts";
 import { parseWalk, type WalkLint } from "../walk/schema.ts";
 import type { Walk } from "../walk/types.ts";
 import type {
@@ -333,6 +334,7 @@ export function loadLessons(): Lesson[] {
         sources: lesson.sources ?? [], chapters: lesson.chapters ?? [],
         ...(video ? { video } : {}),
         ...(walk ? { walk } : {}),
+        walkTime: walk ? walkTime(walk) : classicWalkTime(lesson.steps),
       });
     }
     return lessons;

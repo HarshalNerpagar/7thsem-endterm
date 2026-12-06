@@ -9,6 +9,7 @@ export const href = {
   subject: (s: string) => `/${s}/`,
   notes: (s: string, block: string, anchor?: string) => `/${s}/notes/${block}/${anchor ? `#${anchor}` : ""}`,
   learn: (s: string, block: string) => `/${s}/learn/${block}/`,
+  walkthroughs: (s: string) => `/${s}/walkthroughs/`,
   practice: (s: string, scope: string) => `/${s}/practice/${scope}/`,
   revise: (s: string, tier: ReviseTier) => `/${s}/revise/${tier}/`,
   papers: (s: string) => `/${s}/papers/`,
@@ -16,7 +17,7 @@ export const href = {
   lab: (s: string) => `/${s}/lab/`,
 };
 
-export type Section = "today" | "learn" | "notes" | "practice" | "revise" | "papers" | "order" | "lab";
+export type Section = "today" | "learn" | "walkthroughs" | "notes" | "practice" | "revise" | "papers" | "order" | "lab";
 
 export interface ParsedPath {
   subject: string | null;
@@ -29,6 +30,6 @@ export function parsePath(pathname: string): ParsedPath {
   const [subject = null, section = null, arg = null] = pathname.split("/").filter(Boolean);
   if (!subject) return { subject: null, section: null, arg: null };
   if (!section) return { subject, section: "today", arg: null };
-  const known: Section[] = ["learn", "notes", "practice", "revise", "papers", "order", "lab"];
+  const known: Section[] = ["learn", "walkthroughs", "notes", "practice", "revise", "papers", "order", "lab"];
   return { subject, section: known.includes(section as Section) ? (section as Section) : null, arg };
 }

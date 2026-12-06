@@ -8,12 +8,12 @@ window.QUIZ_BANK.push(
     answer: 0,
     why: 'The tape is the endless row of cells, one symbol per cell. It holds the input, the scratch work and the answer.',
     wrong: { 1: 'The state register remembers only which state (step of the plan) the machine is in, not tape symbols.', 2: 'The transition table is the rule book δ; it says what to do, it does not hold the data being worked on.', 3: 'A TM has no input grammar; grammars belong to CFG/parsing topics.' },
-    source: 'Contest 2 Set A Q2; Lecture 20 slide 3'
+    source: 'Contest 2 Set A Section A Q2; Lecture 20 slide 3'
   },
   {
     id: 'cd-08-02', block: '08', topic: 'Transition function: read, write, move', skill: 'produce',
     type: 'mcq',
-    prompt: 'Swap machine (Lecture 20 Example 2): δ(q0,a) = (q1,b), δ(q0,b) = (q1,a), δ(q1,a/b/⊔) = (q0,→), δ(q0,⊔) = (h,⊔). The machine is in configuration <code>(q0, ▷b[b]a)</code> (brackets = head). What is the next configuration?',
+    prompt: 'Swap machine (Lecture 20 Example 2). ▷ marks the left end of the tape, ⊔ is a blank, h is the halt state. In one step the machine either writes a symbol or moves the head (→ means move right).<pre>δ(q0, a) = (q1, b)      write b\nδ(q0, b) = (q1, a)      write a\nδ(q1, a) = δ(q1, b) = δ(q1, ⊔) = (q0, →)\nδ(q0, ⊔) = (h, ⊔)       halt</pre>The machine is in configuration <code>(q0, ▷b[b]a)</code>; the brackets mark the cell under the head. What is the next configuration?',
     options: ['<code>(q1, ▷b[a]a)</code>', '<code>(q1, ▷ba[a])</code>', '<code>(q0, ▷bb[a])</code>', '<code>(q1, ▷b[b]a)</code>'],
     answer: 0,
     why: 'Read b in q0, so apply δ(q0,b) = (q1,a): write a in the scanned cell, head stays, state becomes q1.',
@@ -23,17 +23,17 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-08-03', block: '08', topic: 'TM configurations', skill: 'recognize',
     type: 'mcq',
-    prompt: 'What constitutes a single "configuration" of a Turing machine during computation?',
-    options: ['The set of all possible states and the tape alphabet', 'The compiled source code of the transition function', 'The current state, the current tape contents, and the current head position', 'The memory addresses of the accept and reject states'],
+    prompt: 'What constitutes a single "configuration" of a Turing Machine during computation?',
+    options: ['The set of all possible states and the tape alphabet', "The compiled source code of the Turing Machine's transition function", 'The current state, the current tape contents, and the current head position', 'The memory addresses of the accept and reject states'],
     answer: 2,
     why: 'A configuration is a snapshot: state + whole tape + head position. That is exactly what you need to pause and resume the run.',
     wrong: { 0: 'K and Σ are fixed parts of the machine definition, not a snapshot of one moment of a run.', 1: 'δ is the fixed rule book; it does not change during the run, so it cannot describe the current moment.', 3: 'Accept/reject states are part of the definition; a configuration must say which state we are in NOW and where the head is.' },
-    source: 'Contest 2 Set B Q6; Lecture 20 slide 7'
+    source: 'Contest 2 Set B Section A Q6; Lecture 20 slide 7'
   },
   {
     id: 'cd-08-04', block: '08', topic: 'TM configurations', skill: 'produce',
     type: 'input',
-    prompt: 'Erase-a machine (Lecture 20 Example 1): δ(q0,▷)=(q0,→), δ(q0,a)=(q1,⊔), δ(q1,⊔)=(q0,→), δ(q0,⊔)=(h,⊔). Start in <code>(q0, [▷]aa)</code>. How many steps (⊢M) until the machine reaches h? Type a number.',
+    prompt: 'Erase-a machine (Lecture 20 Example 1). ▷ marks the left end of the tape, ⊔ is a blank, h is the halt state, → means move right.<pre>δ(q0, ▷) = (q0, →)      step off the left end\nδ(q0, a) = (q1, ⊔)      erase the a\nδ(q1, ⊔) = (q0, →)      move to the next cell\nδ(q0, ⊔) = (h, ⊔)       halt</pre>It starts in <code>(q0, [▷]aa)</code>; the brackets mark the cell under the head. How many steps (each ⊢ is one step) until the machine reaches h? Type a number.',
     accept: ['6'],
     why: '(q0,[▷]aa) ⊢ (q0,▷[a]a) ⊢ (q1,▷[⊔]a) ⊢ (q0,▷⊔[a]) ⊢ (q1,▷⊔[⊔]) ⊢ (q0,▷⊔⊔[⊔]) ⊢ (h,▷⊔⊔[⊔]) — 6 steps: 1 to leave ▷, 2 per a, 1 to halt.',
     source: 'Lecture 20 slides 5–6 (shorter input)'
@@ -41,7 +41,7 @@ window.QUIZ_BANK.push(
   {
     id: 'cd-08-05', block: '08', topic: 'Computation steps: halting vs. looping', skill: 'explain',
     type: 'mcq',
-    prompt: 'Example 3: δ(q0,a) = (q0,←), δ(q0,▷) = (q0,→), δ(q0,⊔) = (h,⊔). Input ▷aaaa, head on the first a. What happens and why?',
+    prompt: 'Lecture 20 Example 3. ▷ marks the left end of the tape, ⊔ is a blank, h is the halt state, ← and → move the head.<pre>δ(q0, a) = (q0, ←)\nδ(q0, ▷) = (q0, →)\nδ(q0, ⊔) = (h, ⊔)</pre>The tape is <code>▷aaaa</code> and the head starts on the first a. What happens, and why?',
     options: ['Halts after 4 steps because it reads all four a\'s', 'Loops forever: on a it moves left to ▷, on ▷ it moves right back to the same a', 'Rejects, because there is no rule for a', 'Halts immediately because ▷ is a halting symbol'],
     answer: 1,
     why: 'The head bounces between ▷ and the first a and never reaches a blank, so it never enters h: the run loops forever.',
@@ -66,7 +66,7 @@ window.QUIZ_BANK.push(
     answer: 1,
     why: 'A t(n)-time multi-tape TM has an O(t²(n)) single-tape equivalent; a t(n)-time NTM has a 2^O(t(n)) deterministic equivalent. Same computability.',
     wrong: { 0: 'No TM variant decides HALT; if one did, the standard TM simulating it would too.', 2: 'Multi-tape is simulated by a single tape with O(t²) slowdown, so it adds no power.', 3: 'An NTM accepts if SOME branch accepts, and a deterministic TM can try all branches, so it is not weaker.' },
-    source: 'Contest 2 Set A Sec C (D); Lecture 24 linked notes'
+    source: 'Lecture 24 linked notes (related: Contest 2 Set A Section C, row D)'
   },
   {
     id: 'cd-08-08', block: '08', topic: 'Church–Turing thesis', skill: 'recognize',
@@ -76,7 +76,7 @@ window.QUIZ_BANK.push(
     answer: 1,
     why: 'It identifies "effective computation / algorithm" with "TM computation". It is a thesis, not a proved theorem.',
     wrong: { 0: 'Example 3 of Lecture 20 loops forever; TMs need not halt.', 2: 'Ld and HALT are not decidable; the thesis is about what can be computed, not that everything can.', 3: 'That is a speed fact about variants (O(t²)), not the Church–Turing thesis.' },
-    source: 'Contest 2 Set A Sec C (B); Lecture 20 slide 13'
+    source: 'Lecture 20 slide 13 (related: Contest 2 Set A Section C, row B)'
   },
   {
     id: 'cd-08-09', block: '08', topic: 'Recognizable vs. decidable languages', skill: 'recognize',
@@ -86,17 +86,17 @@ window.QUIZ_BANK.push(
     answer: 1,
     why: 'A recognizer must accept every w in L; for w not in L it may reject or loop forever (recursively enumerable).',
     wrong: { 0: 'Halting on every input is the definition of a DECIDER (decidable / recursive).', 2: 'A recognizer is not required to reject non-members at all, let alone immediately.', 3: 'Number of tapes does not change what is recognizable.' },
-    source: 'Contest 2 Set B Q5; Lecture 20 slide 14'
+    source: 'Contest 2 Set B Section A Q5; Lecture 20 slide 14'
   },
   {
     id: 'cd-08-10', block: '08', topic: 'Complement and decidability', skill: 'recognize',
     type: 'mcq',
-    prompt: 'If a language L is Turing-recognizable and its complement is also Turing-recognizable, what can definitively be concluded?',
+    prompt: 'If a language L is Turing-recognizable and its exact complement is also Turing-recognizable, what can definitively be concluded?',
     options: ['L is Turing-decidable', 'L must be a finite regular language', 'L is undecidable', 'The languages violate Kleene\'s theorem'],
     answer: 0,
     why: 'Run the recognizer for L and the one for its complement side by side, one step each. One must accept, so the combined machine always halts: a decider.',
     wrong: { 1: 'Decidable languages can be infinite and non-regular, e.g. {0ᵏ1ᵏ | k ≥ 0}.', 2: 'The side-by-side machine is a decider, so L is decidable, not undecidable.', 3: 'Kleene\'s theorem is about regular expressions and finite automata; it is unrelated.' },
-    source: 'Contest 2 Set B Q10; Lecture 20 slide 16'
+    source: 'Contest 2 Set B Section A Q10; Lecture 20 slide 16'
   },
   {
     id: 'cd-08-11', block: '08', topic: 'Halting problem: problem statement', skill: 'recognize',
@@ -106,7 +106,7 @@ window.QUIZ_BANK.push(
     answer: 0,
     why: 'HALT = {(M, w) : M halts on w}. It is RE but not recursive (undecidable).',
     wrong: { 1: 'DFA minimization is a decidable procedure from the automata block.', 2: 'Ambiguity of grammars is a different question (about parse trees), not about a program terminating.', 3: 'Empty stack refers to PDA acceptance, not to whether a program terminates.' },
-    source: 'Contest 2 Set B Q2; Lecture 23 p. 1'
+    source: 'Contest 2 Set B Section A Q2; Lecture 23 p. 1'
   },
   {
     id: 'cd-08-12', block: '08', topic: 'Reduction: definition and mechanism', skill: 'explain',

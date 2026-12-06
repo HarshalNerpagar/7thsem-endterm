@@ -5,6 +5,7 @@
 //   study:search-recent:v1  last 5 palette items opened
 //   study:search-used:v1    "1" once the palette has been opened
 //   study:onboarding:v1     { at, subject, level } after onboarding (or skip)
+//   study:walk-recent:v1    { [subject]: { block, at } }: the last walkthrough opened
 // Each is read through useSyncExternalStore so server and first client render agree.
 
 import { useSyncExternalStore } from "react";
@@ -12,6 +13,7 @@ import { useSyncExternalStore } from "react";
 export const RECENT_KEY = "study:search-recent:v1";
 export const SEARCH_USED_KEY = "study:search-used:v1";
 export const ONBOARDING_KEY = "study:onboarding:v1";
+export const WALK_RECENT_KEY = "study:walk-recent:v1";
 
 export type StudyLevel = "zero" | "some" | "revising";
 
@@ -87,4 +89,29 @@ export function readOnboarding(): OnboardingRecord | null {
 export const OPEN_BACKUP_EVENT = "study:open-backup";
 export function openBackupDialog(): void {
   window.dispatchEvent(new Event(OPEN_BACKUP_EVENT));
+}
+
+// ------------------------------------------------------------------ last walkthrough
+
+export interface WalkRecent { block: string; at: number }
+
+/** Parse the raw `study:walk-recent:v1` value (from useStoredValue) for one subject. */
+export function parseWalkRecent(raw: string | null, subject: string): WalkRecent | null {
+  try {
+    const all = JSON.parse(raw ?? "null") as Record<string, WalkRecent> | null;
+    const v = all && typeof all === "object" ? all[subject] : null;
+    return v && typeof v.block === "string" && Number.isFinite(v.at) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember that the walkthrough of `block` (a block slug) was opened now. */
+export function recordWalkOpen(subject: string, block: string): void {
+  let all: Record<string, WalkRecent> = {};
+  try {
+    const v = JSON.parse(rawGet(WALK_RECENT_KEY) ?? "null") as Record<string, WalkRecent> | null;
+    if (v && typeof v === "object") all = v;
+  } catch { /* start fresh */ }
+  setItem(WALK_RECENT_KEY, JSON.stringify({ ...all, [subject]: { block, at: Date.now() } }));
 }

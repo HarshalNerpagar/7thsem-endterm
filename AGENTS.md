@@ -276,3 +276,13 @@ PYTHONDONTWRITEBYTECODE=1 /tmp/cd-manim-env/bin/manimgl lessons/dfa-tracing/dfa_
   and councils where useful, without compromising quality. Avoid ambiguous
   verbs: "read" was confusing where "run" was meant. The UI says "Practice",
   not "Practise".
+- **All ten walkthroughs v2 written and reviewed (2026-12-07).** Each block
+  has `walk-plan.md`, `build_walk.mjs`, `verify_walk.mjs`, `walk.json` and a
+  cold `beginner-review.md` listing what's left. The sidebar has a
+  Walkthroughs page with time estimates. Automaton colour rule, applied by
+  the engine everywhere: a solid double ring means accepting only, a teal fill
+  means current (every live state for an NFA, via the `active` move), and a
+  dashed amber ring means "look here". Practice and past-paper audits are
+  in `research/practice-audit.md` and `research/papers-audit.md`. Formatting
+  rules are in `subjects/AUTHORING.md`. Waiting for learner feedback on
+  blocks 02–10.

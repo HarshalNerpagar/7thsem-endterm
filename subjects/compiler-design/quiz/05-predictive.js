@@ -84,7 +84,7 @@ window.QUIZ_BANK.push(
     wrong: {
       0: 'α and β are swapped. The rules that do not start with A (b d, e) must come first in A.',
       2: 'A′ has no <code>| ε</code>, so A′ can never stop and the grammar generates no finite string.',
-      3: 'A′ placed before β is still left-recursive in spirit and does not match the formula <code>A → β A′</code>.'
+      3: 'The formula is <code>A → β A′</code>: β (b d or e) comes first, then A′. Here A′ comes first, and A′ → c | a d | ε does not call A′ again, so c or a d could not repeat.'
     },
     source: 'Notebook §2.16 Q4'
   },
@@ -116,8 +116,8 @@ window.QUIZ_BANK.push(
     topic: 'FIRST set & FOLLOW set',
     skill: 'produce',
     type: 'input',
-    prompt: 'For <code>E → TE′</code>, <code>E′ → +TE′ | ε</code>, <code>T → FT′</code>, <code>T′ → *FT′ | ε</code>, <code>F → (E) | id</code>, write FOLLOW(F) as a comma-separated set, e.g. <code>a, b, $</code>',
-    accept: ['+,*,),$'],
+    prompt: 'Grammar:<pre>E  → T E′\nE′ → + T E′ | ε\nT  → F T′\nT′ → * F T′ | ε\nF  → ( E ) | id</pre>Write FOLLOW(F) as a comma-separated set, e.g. <code>a, b, $</code>',
+    accept: ['+, *, ), $'],
     set: true,
     why: 'In <code>T → FT′</code>, F is followed by T′: add FIRST(T′) − ε = {*}. T′ can vanish, so add FOLLOW(T) = {+, ), $}. FOLLOW(F) = {+, *, ), $} [Lecture 10 p. 19].',
     source: 'Lecture 10 p. 19'
@@ -128,7 +128,7 @@ window.QUIZ_BANK.push(
     topic: 'ε-production impact on FIRST and FOLLOW',
     skill: 'explain',
     type: 'mcq',
-    prompt: 'In <code>S → a B D h</code>, <code>D → E F</code>, <code>E → g | ε</code>, <code>F → f | ε</code>, why is <code>h</code> in FOLLOW(B)?',
+    prompt: 'Part of a grammar (the rules for B do not matter here):<pre>S → a B D h\nD → E F\nE → g | ε\nF → f | ε</pre>Why is <code>h</code> in FOLLOW(B)?',
     options: [
       'Because h is the last symbol of the start rule',
       'Because D can derive ε, so the symbol after D (h) can come straight after B',
@@ -211,7 +211,7 @@ window.QUIZ_BANK.push(
     topic: 'Table conflict detection',
     skill: 'explain',
     type: 'mcq',
-    prompt: 'Re-Mid Set B Q1 gives the left-factored grammar <code>S → M | O</code>, <code>M → i M e M | u</code>, <code>O → i T</code>, <code>T → M e O | S</code>. Why is it <b>not</b> LL(1)?',
+    prompt: 'Re-Mid Set B Q1 gives this left-factored grammar (the paper asks for an SLR table; this question asks about LL(1) instead):<pre>S → M | O\nM → i M e M | u\nO → i T\nT → M e O | S</pre>Why is it <b>not</b> LL(1)?',
     options: [
       'Because it is ambiguous',
       'Because FOLLOW(M) = {e, $} contains $',
@@ -225,7 +225,7 @@ window.QUIZ_BANK.push(
       1: 'Having $ in a FOLLOW set is normal. It causes a conflict only if an ε-rule and another rule share a column, and this grammar has no ε-rule.',
       3: 'No rule starts with its own left side, directly or through others. The problem is a shared first token, not left recursion.'
     },
-    source: 'Re-Mid Set B Q1'
+    source: 'adapted from Re-Mid Set B Q1 (same grammar, new question)'
   },
   {
     id: 'cd-05-12',
@@ -233,7 +233,7 @@ window.QUIZ_BANK.push(
     topic: 'Operator precedence encoding in grammar',
     skill: 'recognize',
     type: 'mcq',
-    prompt: 'In <code>E → E + T | T</code>, <code>T → T * F | F</code>, <code>F → ( E ) | id</code>, which statement is right?',
+    prompt: 'Grammar:<pre>E → E + T | T\nT → T * F | F\nF → ( E ) | id</pre>Which statement about the precedence of + and * is right?',
     options: [
       '+ has higher precedence because E is the start symbol',
       '* has higher precedence because T is deeper in the tree than E',
@@ -255,7 +255,7 @@ window.QUIZ_BANK.push(
     topic: 'Left associativity vs. right associativity rules',
     skill: 'explain',
     type: 'mcq',
-    prompt: '<code>^</code> (power) is right-associative. By the instructor\'s rules for operator-precedence relations, what holds between <code>^</code> and <code>^</code>, and what grammar rule shape gives right associativity?',
+    prompt: 'The power operator <code>^</code> is right-associative: <code>2^3^2</code> means <code>2^(3^2)</code>. Two questions: (1) by the Lecture 12 rules for operator-precedence relations (<code>&lt;·</code>, <code>=·</code>, <code>·&gt;</code>), which relation holds between one <code>^</code> and the next? (2) Which grammar rule gives right associativity? (In the rules, F is the power level and P is the level below it.)',
     options: [
       '<code>^ ·> ^</code>; left-recursive rule <code>F → F ^ P</code>',
       '<code>^ <· ^</code>; right-recursive rule <code>F → P ^ F</code>',
@@ -277,7 +277,7 @@ window.QUIZ_BANK.push(
     topic: 'Dangling-else: ambiguity source, resolution strategies',
     skill: 'recognize',
     type: 'mcq',
-    prompt: 'For <code>S → iCtSE | a</code>, <code>E → eS | ε</code>, <code>C → b</code>, the cell M[E, e] holds <code>E → eS</code> and <code>E → ε</code>. Which resolution do real tools use?',
+    prompt: 'The if-then-else grammar (i = if, t = then, e = else, C = condition):<pre>S → i C t S E | a\nE → e S | ε\nC → b</pre>The LL(1) cell M[E, e] holds two rules, <code>E → eS</code> and <code>E → ε</code>. Which resolution do real tools use?',
     options: [
       'Always choose E → ε, so else binds to the outer if',
       'Always choose E → eS, the non-ε alternative, so else binds to the nearest if',
@@ -299,7 +299,7 @@ window.QUIZ_BANK.push(
     topic: 'Predictive parser: driver loop, error recovery',
     skill: 'produce',
     type: 'mcq',
-    prompt: 'Tracing <code>id+id</code> with the expression-grammar LL(1) table. The stack is <code>$E′T′</code> (top on the right) and the input is <code>+id$</code>. What is the next row?',
+    prompt: 'Grammar:<pre>E  → T E′\nE′ → + T E′ | ε\nT  → F T′\nT′ → * F T′ | ε\nF  → ( E ) | id</pre>Its LL(1) table has M[T′, +] = <code>T′ → ε</code> and M[E′, +] = <code>E′ → + T E′</code>. While tracing <code>id+id</code>, the stack is <code>$E′T′</code> (top on the right) and the input is <code>+id$</code>. What is the next row?',
     options: [
       'Output T′ → ε; stack becomes $E′; input stays +id$',
       'Output T′ → ε; stack becomes $E′; input becomes id$',
@@ -321,7 +321,7 @@ window.QUIZ_BANK.push(
     topic: 'Predictive parser: driver loop, error recovery',
     skill: 'recognize',
     type: 'mcq',
-    prompt: 'Panic-mode recovery, grammar <code>S → AbS | e | ε</code>, <code>A → a | cAd</code>, FOLLOW(A) = {b, d}. The stack is <code>$SbdA</code> and the input is <code>eadb$</code>. M[A, e] is empty. What does the parser do?',
+    prompt: 'Panic-mode recovery in an LL(1) parser. Grammar:<pre>S → A b S | e | ε\nA → a | c A d</pre>FOLLOW(A) = {b, d}. The stack is <code>$SbdA</code> (top on the right) and the input is <code>eadb$</code>. The cell M[A, e] is empty. What does the parser do?',
     options: [
       'Pop A and report "missing A, inserted"',
       'Skip e and a until b or d is found, then pop A',
