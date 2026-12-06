@@ -1,0 +1,1302 @@
+{
+  "version": 2,
+  "title": "Engine fixture (two concepts)",
+  "glossary": {
+    "lexeme": "The actual characters of one piece of the source line, like newval.",
+    "token": "The name of a kind of piece, like id or num, often with an attribute.",
+    "pattern": "The rule that says which lexemes belong to a token.",
+    "lexer": "The first compiler phase: it groups characters into tokens.",
+    "DFA": "A machine with one arrow per symbol from every state; it reads a string and says accept or reject.",
+    "accepting state": "A state drawn with a double ring. Ending there after the last symbol means accept.",
+    "transition table": "A table of the arrows: row = state, column = symbol, cell = next state."
+  },
+  "data": {
+    "machines": {
+      "ends1": {
+        "states": [
+          "q0",
+          "q1"
+        ],
+        "start": "q0",
+        "accept": [
+          "q1"
+        ],
+        "edges": [
+          [
+            "q0",
+            "0",
+            "q0"
+          ],
+          [
+            "q0",
+            "1",
+            "q1"
+          ],
+          [
+            "q1",
+            "1",
+            "q1"
+          ],
+          [
+            "q1",
+            "0",
+            "q0"
+          ]
+        ],
+        "layout": {
+          "q0": [
+            330,
+            250
+          ],
+          "q1": [
+            670,
+            250
+          ]
+        }
+      },
+      "abb": {
+        "states": [
+          "q0",
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "start": "q0",
+        "accept": [
+          "q3"
+        ],
+        "edges": [
+          [
+            "q0",
+            "a",
+            "q1"
+          ],
+          [
+            "q0",
+            "b",
+            "q0"
+          ],
+          [
+            "q1",
+            "a",
+            "q1"
+          ],
+          [
+            "q1",
+            "b",
+            "q2"
+          ],
+          [
+            "q2",
+            "a",
+            "q1"
+          ],
+          [
+            "q2",
+            "b",
+            "q3"
+          ],
+          [
+            "q3",
+            "a",
+            "q1"
+          ],
+          [
+            "q3",
+            "b",
+            "q0"
+          ]
+        ],
+        "layout": {
+          "q0": [
+            140,
+            300
+          ],
+          "q1": [
+            380,
+            300
+          ],
+          "q2": [
+            620,
+            300
+          ],
+          "q3": [
+            860,
+            300
+          ]
+        }
+      }
+    },
+    "tables": {
+      "delta": {
+        "corner": "δ",
+        "cols": [
+          "0",
+          "1"
+        ],
+        "rows": [
+          {
+            "head": "q0",
+            "cells": [
+              "q0",
+              "q1"
+            ]
+          },
+          {
+            "head": "q1",
+            "cells": [
+              "q0",
+              "q1"
+            ]
+          }
+        ]
+      }
+    },
+    "trees": {
+      "abc": {
+        "id": "alt",
+        "label": "|",
+        "children": [
+          {
+            "id": "cat",
+            "label": "·",
+            "children": [
+              {
+                "id": "a",
+                "label": "a"
+              },
+              {
+                "id": "star",
+                "label": "*",
+                "children": [
+                  {
+                    "id": "b",
+                    "label": "b"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "c",
+            "label": "c"
+          }
+        ]
+      }
+    },
+    "grammars": {
+      "expr": "E -> T E'\nE' -> + T E' | ε\nT -> F T'\nT' -> * F T' | ε\nF -> ( E ) | id"
+    }
+  },
+  "concepts": [
+    {
+      "id": "tokens",
+      "title": "Token, lexeme, pattern",
+      "examLine": "[[Mid-Sem A Q2]] asks you to list the tokens of one line, with attributes.",
+      "scenes": [
+        {
+          "id": "tok-why",
+          "kind": "why",
+          "title": "Why cut the line into pieces?",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "line",
+                "type": "code",
+                "text": "newval = oldval + 12",
+                "x": 418,
+                "y": 254
+              },
+              {
+                "id": "why-lbl",
+                "type": "label",
+                "text": "to the computer: 20 characters",
+                "x": 448,
+                "y": 344,
+                "tone": "muted",
+                "hidden": true
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "A compiler gets your program as one long row of characters. It cannot read words the way you do.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "line"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "So the first job is to cut the row into meaningful pieces, ++so that later phases can work with words, not letters++.",
+              "moves": [
+                {
+                  "do": "appear",
+                  "ids": [
+                    "why-lbl"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tok-picture",
+          "kind": "picture",
+          "title": "Like reading a sentence",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "sent",
+                "type": "text",
+                "text": "thecatsat",
+                "x": 384,
+                "y": 217
+              },
+              {
+                "id": "w1",
+                "type": "chip",
+                "text": "the",
+                "x": 341,
+                "y": 356,
+                "hidden": true
+              },
+              {
+                "id": "w2",
+                "type": "chip",
+                "text": "cat",
+                "x": 481,
+                "y": 356,
+                "hidden": true
+              },
+              {
+                "id": "w3",
+                "type": "chip",
+                "text": "sat",
+                "x": 621,
+                "y": 356,
+                "hidden": true
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "Read `thecatsat` aloud. Your eye finds three words even with no spaces.",
+              "moves": [
+                {
+                  "do": "appear",
+                  "ids": [
+                    "w1",
+                    "w2",
+                    "w3"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tok-build",
+          "kind": "build",
+          "title": "The lexer cuts the line into pieces",
+          "source": "Lecture 01 p. 16 (fixture copy)",
+          "legacyStep": 12,
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "c0",
+                "type": "char",
+                "text": "n",
+                "x": 80,
+                "y": 116
+              },
+              {
+                "id": "c1",
+                "type": "char",
+                "text": "e",
+                "x": 124,
+                "y": 116
+              },
+              {
+                "id": "c2",
+                "type": "char",
+                "text": "w",
+                "x": 168,
+                "y": 116
+              },
+              {
+                "id": "c3",
+                "type": "char",
+                "text": "v",
+                "x": 212,
+                "y": 116
+              },
+              {
+                "id": "c4",
+                "type": "char",
+                "text": "a",
+                "x": 256,
+                "y": 116
+              },
+              {
+                "id": "c5",
+                "type": "char",
+                "text": "l",
+                "x": 300,
+                "y": 116
+              },
+              {
+                "id": "c6",
+                "type": "char",
+                "text": " ",
+                "x": 344,
+                "y": 116
+              },
+              {
+                "id": "c7",
+                "type": "char",
+                "text": "=",
+                "x": 388,
+                "y": 116
+              },
+              {
+                "id": "c8",
+                "type": "char",
+                "text": " ",
+                "x": 432,
+                "y": 116
+              },
+              {
+                "id": "c9",
+                "type": "char",
+                "text": "o",
+                "x": 476,
+                "y": 116
+              },
+              {
+                "id": "c10",
+                "type": "char",
+                "text": "l",
+                "x": 520,
+                "y": 116
+              },
+              {
+                "id": "c11",
+                "type": "char",
+                "text": "d",
+                "x": 564,
+                "y": 116
+              },
+              {
+                "id": "c12",
+                "type": "char",
+                "text": "v",
+                "x": 608,
+                "y": 116
+              },
+              {
+                "id": "c13",
+                "type": "char",
+                "text": "a",
+                "x": 652,
+                "y": 116
+              },
+              {
+                "id": "c14",
+                "type": "char",
+                "text": "l",
+                "x": 696,
+                "y": 116
+              },
+              {
+                "id": "c15",
+                "type": "char",
+                "text": " ",
+                "x": 740,
+                "y": 116
+              },
+              {
+                "id": "c16",
+                "type": "char",
+                "text": "+",
+                "x": 784,
+                "y": 116
+              },
+              {
+                "id": "c17",
+                "type": "char",
+                "text": " ",
+                "x": 828,
+                "y": 116
+              },
+              {
+                "id": "c18",
+                "type": "char",
+                "text": "1",
+                "x": 872,
+                "y": 116
+              },
+              {
+                "id": "c19",
+                "type": "char",
+                "text": "2",
+                "x": 916,
+                "y": 116
+              },
+              {
+                "id": "lbl-read",
+                "type": "label",
+                "text": "read left to right",
+                "x": 155,
+                "y": 54,
+                "tone": "muted",
+                "hidden": true
+              },
+              {
+                "id": "chip-newval",
+                "type": "chip",
+                "text": "newval",
+                "x": 128,
+                "y": 276,
+                "hidden": true
+              },
+              {
+                "id": "chip-eq",
+                "type": "chip",
+                "text": "=",
+                "x": 408,
+                "y": 276,
+                "hidden": true
+              },
+              {
+                "id": "chip-oldval",
+                "type": "chip",
+                "text": "oldval",
+                "x": 538,
+                "y": 276,
+                "hidden": true
+              },
+              {
+                "id": "chip-plus",
+                "type": "chip",
+                "text": "+",
+                "x": 768,
+                "y": 276,
+                "hidden": true
+              },
+              {
+                "id": "chip-12",
+                "type": "chip",
+                "text": "12",
+                "x": 872,
+                "y": 276,
+                "hidden": true
+              },
+              {
+                "id": "slot-1",
+                "type": "slot",
+                "text": "",
+                "x": 145,
+                "y": 466,
+                "w": 170
+              },
+              {
+                "id": "slot-2",
+                "type": "slot",
+                "text": "",
+                "x": 335,
+                "y": 466,
+                "w": 170
+              },
+              {
+                "id": "slot-3",
+                "type": "slot",
+                "text": "",
+                "x": 525,
+                "y": 466,
+                "w": 170
+              },
+              {
+                "id": "lbl-stream",
+                "type": "label",
+                "text": "token stream",
+                "x": 123,
+                "y": 544,
+                "tone": "muted"
+              },
+              {
+                "id": "box-ws",
+                "type": "box",
+                "text": "spaces: read, then dropped",
+                "x": 790,
+                "y": 472,
+                "w": 300,
+                "tone": "trap",
+                "hidden": true
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "The lexer reads the line ==one character at a time==, left to right. It starts at `n`.",
+              "moves": [
+                {
+                  "do": "appear",
+                  "ids": [
+                    "lbl-read"
+                  ]
+                },
+                {
+                  "do": "trace",
+                  "path": [
+                    "c0",
+                    "c1",
+                    "c2"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "It keeps reading while the characters still fit one word. ==n e w v a l== belong together.",
+              "hinglish": "Yaad rakho: sabse lamba match jeet-ta hai.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "c0",
+                    "c1",
+                    "c2",
+                    "c3",
+                    "c4",
+                    "c5"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Those six characters fold into one piece. ++The space ends the word++, so the piece stops there.",
+              "moves": [
+                {
+                  "do": "unmark",
+                  "ids": [
+                    "c0",
+                    "c1",
+                    "c2",
+                    "c3",
+                    "c4",
+                    "c5"
+                  ]
+                },
+                {
+                  "do": "group",
+                  "ids": [
+                    "c0",
+                    "c1",
+                    "c2",
+                    "c3",
+                    "c4",
+                    "c5"
+                  ],
+                  "into": "chip-newval"
+                }
+              ]
+            },
+            {
+              "text": "The piece goes into the stream with its name: `⟨id, 1⟩`.",
+              "moves": [
+                {
+                  "do": "fly",
+                  "id": "chip-newval",
+                  "to": "slot-1"
+                },
+                {
+                  "do": "set",
+                  "id": "chip-newval",
+                  "text": "⟨id, 1⟩"
+                }
+              ]
+            },
+            {
+              "text": "The same happens for `=` and `oldval`. !!The spaces never reach the stream.!!",
+              "moves": [
+                {
+                  "do": "group",
+                  "ids": [
+                    "c7"
+                  ],
+                  "into": "chip-eq"
+                },
+                {
+                  "do": "fly",
+                  "id": "chip-eq",
+                  "to": "slot-2"
+                },
+                {
+                  "do": "set",
+                  "id": "chip-eq",
+                  "text": "⟨assign, –⟩"
+                },
+                {
+                  "do": "group",
+                  "ids": [
+                    "c9",
+                    "c10",
+                    "c11",
+                    "c12",
+                    "c13",
+                    "c14"
+                  ],
+                  "into": "chip-oldval"
+                },
+                {
+                  "do": "fly",
+                  "id": "chip-oldval",
+                  "to": "slot-3"
+                },
+                {
+                  "do": "set",
+                  "id": "chip-oldval",
+                  "text": "⟨id, 2⟩"
+                },
+                {
+                  "do": "dim",
+                  "ids": [
+                    "c6",
+                    "c8",
+                    "c15",
+                    "c17"
+                  ]
+                },
+                {
+                  "do": "appear",
+                  "ids": [
+                    "box-ws"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Look back at the line: `+` and `12` are still waiting. We bring the dimmed spaces back to see the whole line again.",
+              "moves": [
+                {
+                  "do": "undim",
+                  "ids": [
+                    "c6",
+                    "c8",
+                    "c15",
+                    "c17"
+                  ]
+                },
+                {
+                  "do": "hide",
+                  "ids": [
+                    "box-ws",
+                    "lbl-read"
+                  ]
+                },
+                {
+                  "do": "arrow",
+                  "from": "c16",
+                  "to": "chip-plus",
+                  "label": "next"
+                },
+                {
+                  "do": "appear",
+                  "ids": [
+                    "chip-plus",
+                    "chip-12"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tok-name",
+          "kind": "name",
+          "title": "Lexeme, token, pattern",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "lx",
+                "type": "chip",
+                "text": "newval",
+                "x": 188,
+                "y": 146
+              },
+              {
+                "id": "tk",
+                "type": "chip",
+                "text": "id",
+                "x": 482,
+                "y": 146
+              },
+              {
+                "id": "pt",
+                "type": "code",
+                "text": "letter (letter | digit)*",
+                "x": 554,
+                "y": 384
+              },
+              {
+                "id": "lx-l",
+                "type": "label",
+                "text": "lexeme",
+                "x": 152,
+                "y": 74,
+                "tone": "look"
+              },
+              {
+                "id": "tk-l",
+                "type": "label",
+                "text": "token",
+                "x": 476,
+                "y": 74,
+                "tone": "reason"
+              },
+              {
+                "id": "pt-l",
+                "type": "label",
+                "text": "pattern",
+                "x": 367,
+                "y": 314,
+                "tone": "muted"
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "The piece of text itself is the **lexeme**: here ==newval==.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "lx"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Its kind is the **token**: `id`. The rule that decides the kind is the **pattern**.",
+              "moves": [
+                {
+                  "do": "unmark",
+                  "ids": [
+                    "lx"
+                  ]
+                },
+                {
+                  "do": "arrow",
+                  "from": "lx",
+                  "to": "tk",
+                  "label": "is an"
+                },
+                {
+                  "do": "arrow",
+                  "from": "pt",
+                  "to": "tk",
+                  "label": "decides"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tok-watchout",
+          "kind": "watchout",
+          "title": "Longest match, not first match",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "good",
+                "type": "chip",
+                "text": "newval",
+                "x": 218,
+                "y": 226,
+                "tone": "reason"
+              },
+              {
+                "id": "bad1",
+                "type": "chip",
+                "text": "new",
+                "x": 601,
+                "y": 226,
+                "tone": "trap"
+              },
+              {
+                "id": "bad2",
+                "type": "chip",
+                "text": "val",
+                "x": 761,
+                "y": 226,
+                "tone": "trap"
+              },
+              {
+                "id": "good-l",
+                "type": "label",
+                "text": "one id",
+                "x": 182,
+                "y": 304,
+                "tone": "reason"
+              },
+              {
+                "id": "bad-l",
+                "type": "label",
+                "text": "two ids: wrong",
+                "x": 634,
+                "y": 304,
+                "tone": "trap"
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "!!Stopping early at `new`!! gives two pieces. The lexer keeps going while the pattern still fits, so it takes the ++longest match++.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "bad1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tok-try",
+          "kind": "try",
+          "title": "Tokenise your own line",
+          "stage": {
+            "kind": "elements",
+            "items": []
+          },
+          "widget": {
+            "kind": "tokenizer",
+            "start": "newval = oldval + 12"
+          },
+          "reveals": [
+            {
+              "text": "Type any line. Try `x1 = 3.5E2 / (y - 4);` and then a bad character like `@`."
+            }
+          ]
+        },
+        {
+          "id": "tok-check",
+          "kind": "check",
+          "title": "Check: how many tokens?",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "q",
+                "type": "code",
+                "text": "count = count + 1",
+                "x": 421,
+                "y": 274
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "One question on what you just built."
+            }
+          ],
+          "check": {
+            "prompt": "How many tokens does `count = count + 1` give?",
+            "options": [
+              "5",
+              "3",
+              "17",
+              "4"
+            ],
+            "answer": 0,
+            "why": "Two ids, one assign, one add and one num: five tokens. The spaces are read but dropped, and `count` is one lexeme because of longest match.",
+            "wrong": {
+              "1": "That counts only the different kinds. Each piece is its own token, even if the same kind repeats.",
+              "2": "17 counts characters. The lexer groups characters into pieces first.",
+              "3": "You may have merged the two `count`s. They are two separate lexemes."
+            }
+          }
+        },
+        {
+          "id": "tok-exam",
+          "kind": "exam",
+          "title": "In the exam",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "ex",
+                "type": "box",
+                "text": "⟨id,1⟩ ⟨assign,–⟩ ⟨id,2⟩ ⟨add,–⟩ ⟨num,12⟩",
+                "x": 386,
+                "y": 282,
+                "tone": "exam"
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "Write the stream as pairs, number the ids in a symbol table, and leave the spaces out."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "machines",
+      "title": "A DFA reads a string",
+      "examLine": "[[Contest 1 Q2]] asks you to trace a DFA and say accept or reject.",
+      "scenes": [
+        {
+          "id": "fa-why",
+          "kind": "why",
+          "title": "A machine that says yes or no",
+          "stage": {
+            "kind": "automaton",
+            "ref": "ends1",
+            "input": "101"
+          },
+          "reveals": [
+            {
+              "text": "This drawing answers one question: ==does the string end in 1?== Watch it read `101`.",
+              "moves": [
+                {
+                  "do": "trace",
+                  "path": [
+                    "q0",
+                    "q1",
+                    "q0"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "It reads the last `1` and stops in the double ring, so the answer is yes.",
+              "moves": [
+                {
+                  "do": "trace",
+                  "path": [
+                    "q1"
+                  ]
+                },
+                {
+                  "do": "mark",
+                  "ids": [
+                    "q1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fa-build",
+          "kind": "build",
+          "title": "The arrows as a table",
+          "stage": {
+            "kind": "table",
+            "ref": "delta",
+            "hidden": [
+              "q1:0",
+              "q1:1"
+            ]
+          },
+          "reveals": [
+            {
+              "text": "Each row is a state and each column a symbol. From `q0` on `1` we go to ==q1==.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "q0:1"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Fill row `q1` from the drawing.",
+              "moves": [
+                {
+                  "do": "unmark",
+                  "ids": [
+                    "q0:1"
+                  ]
+                },
+                {
+                  "do": "appear",
+                  "ids": [
+                    "q1:0",
+                    "q1:1"
+                  ]
+                },
+                {
+                  "do": "trace",
+                  "path": [
+                    "q1:0",
+                    "q1:1"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "If the arrow were missing, the cell would be empty, ++and the machine would be stuck++.",
+              "moves": [
+                {
+                  "do": "set",
+                  "id": "q1:0",
+                  "text": "—"
+                },
+                {
+                  "do": "dim",
+                  "ids": [
+                    "q0"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Put it back: the real arrow goes to `q0`.",
+              "moves": [
+                {
+                  "do": "set",
+                  "id": "q1:0",
+                  "text": "q0"
+                },
+                {
+                  "do": "undim",
+                  "ids": [
+                    "q0"
+                  ]
+                },
+                {
+                  "do": "hide",
+                  "ids": [
+                    "col:1"
+                  ]
+                },
+                {
+                  "do": "appear",
+                  "ids": [
+                    "col:1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fa-name",
+          "kind": "name",
+          "title": "DFA, accepting state, transition table",
+          "stage": {
+            "kind": "tree",
+            "ref": "abc",
+            "hidden": [
+              "cat",
+              "a",
+              "star",
+              "b",
+              "c"
+            ]
+          },
+          "reveals": [
+            {
+              "text": "This machine is a **DFA**. The double ring is an **accepting state**. The table is the **transition table**.",
+              "moves": [
+                {
+                  "do": "appear",
+                  "ids": [
+                    "cat",
+                    "c"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Trees like this one show how a pattern is built up.",
+              "moves": [
+                {
+                  "do": "appear",
+                  "ids": [
+                    "a",
+                    "star",
+                    "b"
+                  ]
+                },
+                {
+                  "do": "mark",
+                  "ids": [
+                    "star"
+                  ]
+                },
+                {
+                  "do": "trace",
+                  "path": [
+                    "alt",
+                    "cat",
+                    "star"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fa-try-dfa",
+          "kind": "try",
+          "title": "Step the machine yourself",
+          "stage": {
+            "kind": "automaton",
+            "ref": "abb"
+          },
+          "widget": {
+            "kind": "dfa",
+            "ref": "abb",
+            "start": "aabb"
+          },
+          "reveals": [
+            {
+              "text": "Step through `aabb`, then try `abba`. Accept or reject is decided ==only after the last symbol==."
+            }
+          ]
+        },
+        {
+          "id": "fa-try-regex",
+          "kind": "try",
+          "title": "Edit a pattern",
+          "stage": {
+            "kind": "elements",
+            "items": []
+          },
+          "widget": {
+            "kind": "regex",
+            "pattern": "[0-9]+(\\.[0-9]+)?",
+            "tests": [
+              "12",
+              "3.14",
+              ".5",
+              "12.",
+              "ε"
+            ]
+          },
+          "reveals": [
+            {
+              "text": "Change `+` to `*` and watch `ε` start to match."
+            }
+          ]
+        },
+        {
+          "id": "fa-try-grammar",
+          "kind": "try",
+          "title": "FIRST and FOLLOW",
+          "stage": {
+            "kind": "elements",
+            "items": []
+          },
+          "widget": {
+            "kind": "grammar",
+            "ref": "expr",
+            "tab": "ff"
+          },
+          "reveals": [
+            {
+              "text": "Change a rule and the sets update."
+            }
+          ]
+        },
+        {
+          "id": "fa-check",
+          "kind": "check",
+          "title": "Check: one step",
+          "stage": {
+            "kind": "automaton",
+            "ref": "abb"
+          },
+          "reveals": [
+            {
+              "text": "Use the drawing."
+            }
+          ],
+          "check": {
+            "prompt": "In this machine, you are in `q2` and read `a`. Which state do you reach?",
+            "answer": "q1",
+            "why": "From `q2` the arrow labelled `a` goes back to `q1`: the string so far ends in `a`, which could start a new `abb`.",
+            "wrong": {
+              "q3": "q3 is reached on b, not a.",
+              "q0": "No arrow from q2 goes to q0."
+            }
+          }
+        },
+        {
+          "id": "fa-recap",
+          "kind": "recap",
+          "title": "Recap",
+          "stage": {
+            "kind": "elements",
+            "items": [
+              {
+                "id": "r1",
+                "type": "text",
+                "text": "one arrow per symbol",
+                "x": 240,
+                "y": 177
+              },
+              {
+                "id": "r2",
+                "type": "text",
+                "text": "decide after the last symbol",
+                "x": 288,
+                "y": 277
+              },
+              {
+                "id": "r3",
+                "type": "text",
+                "text": "missing arrow = reject",
+                "x": 252,
+                "y": 377,
+                "tone": "trap"
+              }
+            ]
+          },
+          "reveals": [
+            {
+              "text": "Three things to keep.",
+              "moves": [
+                {
+                  "do": "mark",
+                  "ids": [
+                    "r2"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fa-exam",
+          "kind": "exam",
+          "title": "In the exam",
+          "stage": {
+            "kind": "automaton",
+            "ref": "abb"
+          },
+          "reveals": [
+            {
+              "text": "Show each move as `q0 –a→ q1`, then write the verdict."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

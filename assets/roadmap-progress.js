@@ -1,6 +1,6 @@
 (() => {
   const progress = window.studyProgress;
-  const ids = ['regex', 'automata', 'lexer', 'cfg', 'predictive'];
+  const ids = ['regex', 'automata', 'lexer', 'cfg', 'predictive', 'bottomup', 'tac', 'turing', 'runtime', 'optimization'];
   progress.receive();
   const done = document.getElementById('coverage-finished');
   const meter = document.getElementById('coverage-meter');
@@ -10,8 +10,8 @@
   function refresh() {
     const completed = ids.filter(id => progress.state.completed[id]).length;
     const attempted = ids.filter(id => progress.state.scores[id]?.checked).length;
-    done.textContent = `${completed} / 5`;
-    assessments.textContent = `${attempted} / 5`;
+    done.textContent = `${completed} / ${ids.length}`;
+    assessments.textContent = `${attempted} / ${ids.length}`;
     meter.value = completed;
   }
 

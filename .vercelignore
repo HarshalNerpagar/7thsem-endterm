@@ -1,0 +1,9 @@
+sources/
+render-output/
+research/**/*.mp4
+.playwright-mcp/
+lessons/10-phases/
+lessons/11-thompson/
+lessons/12-scanner/
+lessons/13-grammars/
+lessons/14-ll1-full/

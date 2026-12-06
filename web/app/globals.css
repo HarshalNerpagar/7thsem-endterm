@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Owned by P1 (scaffold). Tokens are verbatim from research/ux-v2/visual-design.md §2.
+   Four meanings only: focus (amber, look here now), exam (blue), trap (rose),
+   reason (teal, why / correct). Everything else is slate. */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;                 /* 8px card; sm=4, lg=12, full=999 */
+  --background: #f9f9fb;  --foreground: #1c2024;      /* slate-2 / slate-12 */
+  --card: #ffffff;        --card-foreground: #1c2024;
+  --popover: #ffffff;     --popover-foreground: #1c2024;
+  --primary: #1c2024;     --primary-foreground: #fcfcfd;   /* ink button, not a hue */
+  --secondary: #f0f0f3;   --secondary-foreground: #1c2024;
+  --muted: #f0f0f3;       --muted-foreground: #60646c;     /* slate-3 / slate-11 */
+  --accent: #e8e8ec;      --accent-foreground: #1c2024;    /* hover row, slate-4 */
+  --destructive: #b81e45;
+  --border: #d9d9e0;      --input: #cdced6;  --ring: #8b8d98;
+  --sidebar: #f9f9fb; --sidebar-foreground: #1c2024; --sidebar-primary: #1c2024;
+  --sidebar-primary-foreground: #fcfcfd; --sidebar-accent: #e8e8ec;
+  --sidebar-accent-foreground: #1c2024; --sidebar-border: #d9d9e0; --sidebar-ring: #8b8d98;
+  /* meanings: fg (labels, marks), bg (callout fill), mark (inline fill), border */
+  --focus: #965800;  --focus-bg: #fefbe9; --focus-mark: #fff7c2; --focus-border: #e2a336;
+  --exam: #0b63b3;   --exam-bg: #f4faff;  --exam-mark: #e6f4fe;  --exam-border: #8ec8f6;
+  --trap: #b81e45;   --trap-bg: #fff7f8;  --trap-mark: #feeaed;  --trap-border: #efacb8;
+  --reason: #00705f; --reason-bg: #f3fbf9; --reason-mark: #e0f8f3; --reason-border: #83cdc1;
+  /* charts / heat strip: mastered, read, in progress, weak, not started */
+  --chart-1: #0b8a7a; --chart-2: #0588f0; --chart-3: #c27a00; --chart-4: #dc3b5d; --chart-5: #8b8d98;
+}
+.dark {
+  --background: #111113;  --foreground: #edeef0;      /* slate-1 / slate-12 */
+  --card: #18191b;        --card-foreground: #edeef0;
+  --popover: #18191b;     --popover-foreground: #edeef0;
+  --primary: #edeef0;     --primary-foreground: #18191b;
+  --secondary: #212225;   --secondary-foreground: #edeef0;
+  --muted: #212225;       --muted-foreground: #b0b4ba;
+  --accent: #272a2d;      --accent-foreground: #edeef0;
+  --destructive: #ff949d;
+  --border: #363a3f;      --input: #43484e;  --ring: #696e77;
+  --sidebar: #111113; --sidebar-foreground: #edeef0; --sidebar-primary: #edeef0;
+  --sidebar-primary-foreground: #18191b; --sidebar-accent: #272a2d;
+  --sidebar-accent-foreground: #edeef0; --sidebar-border: #363a3f; --sidebar-ring: #696e77;
+  --focus: #ffd27a;  --focus-bg: #1d180f; --focus-mark: #302008; --focus-border: #8f6424;
+  --exam: #70b8ff;   --exam-bg: #111927;  --exam-mark: #0d2847;  --exam-border: #205d9e;
+  --trap: #ff949d;   --trap-bg: #1e1517;  --trap-mark: #3a141e;  --trap-border: #883447;
+  --reason: #7ee0c8; --reason-bg: #111c1b; --reason-mark: #0d2d2a; --reason-border: #1c6961;
+  --chart-1: #12a594; --chart-2: #0090ff; --chart-3: #ffc53d; --chart-4: #e54666; --chart-5: #696e77;
+}
+
+@theme inline {
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive); --color-border: var(--border);
+  --color-input: var(--input); --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar); --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border); --color-sidebar-ring: var(--sidebar-ring);
+  --color-focus: var(--focus); --color-focus-bg: var(--focus-bg);
+  --color-focus-mark: var(--focus-mark); --color-focus-border: var(--focus-border);
+  --color-exam: var(--exam); --color-exam-bg: var(--exam-bg);
+  --color-exam-mark: var(--exam-mark); --color-exam-border: var(--exam-border);
+  --color-trap: var(--trap); --color-trap-bg: var(--trap-bg);
+  --color-trap-mark: var(--trap-mark); --color-trap-border: var(--trap-border);
+  --color-reason: var(--reason); --color-reason-bg: var(--reason-bg);
+  --color-reason-mark: var(--reason-mark); --color-reason-border: var(--reason-border);
+  --color-chart-1: var(--chart-1); --color-chart-2: var(--chart-2); --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4); --color-chart-5: var(--chart-5);
+  /* Radii stay on 4/8/12/999. The shadcn nova components also use xl..4xl;
+     those clamp to 12px so no radius outside the allowed set appears. */
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+  --radius-xl: 12px; --radius-2xl: 12px; --radius-3xl: 12px; --radius-4xl: 12px;
+  --font-sans: var(--font-inter), var(--font-jetbrains), ui-sans-serif, system-ui;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-heading: var(--font-inter), var(--font-jetbrains), ui-sans-serif, system-ui;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv11", "ss01";
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  code, kbd, pre, samp, .sym {
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

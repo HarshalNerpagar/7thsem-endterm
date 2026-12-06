@@ -27,8 +27,15 @@ within the private study repository.
 | Lexical analysis and Lex/Flex | [Lecture 05](<lectures/Lecture 05 - Notes.pdf>), [Lecture 06 slides](lectures/lecture-06/L9_Lex.pdf), [Lecture 07](<lectures/Lecture 07 - L10_Lex_Part2.pdf>), [Lex/Yacc guide](<lectures/Lecture 15 - Lec22_Lex_and_Yacc.pptx.pdf>), [Lab 2](labs/lecture-15/), and both Mid-Sem Q2s. |
 | CFG, ambiguity and PDA | [Lecture 08](<lectures/Lecture 08 - Lecture_12.png>), [Lecture 09](<lectures/Lecture 09 - PDA.png>), Notebook §§2.2–2.7, and [Contest 1](<assessments/CD Contest 1 Subjective_2023.pdf>) Q1 and Q3. |
 | Predictive parsing | [Lecture 10](<lectures/Lecture 10 - Lecture 15.pptx.pdf>), pp. 9–23, [Lecture 11](<lectures/Lecture 11 - Lec16.pptx.pdf>), [Lecture 12](<lectures/Lecture 12 - Lecture 18.pptx.pdf>), and Notebook §§2.10–2.14. |
-| Bottom-up parsing | [Lecture 13](<lectures/Lecture 13 - Lecture19.pdf>) on SLR, [Lecture 14](<lectures/Lecture 14 - Lecture 21.pdf>) on CLR and LALR, [Mid-Sem Set A](<assessments/CD MidSem 2026 Written Set A.docx.pdf>) Q1 on CLR, and [Re-Mid Set B](<assessments/CD MidSem 2026 Written Set B_2023.pdf>) Q1 on SLR. |
+| Bottom-up parsing | [Lecture 13](<lectures/Lecture 13 - Lecture19.pdf>) on SLR, CLR and LALR, [Lecture 14](<lectures/Lecture 14 - Lecture 21.pdf>) on syntax-directed translation and Yacc/Bison, [Mid-Sem Set A](<assessments/CD MidSem 2026 Written Set A.docx.pdf>) Q1 on CLR, and [Re-Mid Set B](<assessments/CD MidSem 2026 Written Set B_2023.pdf>) Q1 on SLR. |
 | Later blocks | Use the supplied [syllabus](syllabus.md), [lecture index](<lectures/00 - Index.txt>), and Contest 2 [Set A](<assessments/_TOC & CD_ Contest 2 _ Set A _ 2023 Batch.pdf>) and [Set B](<assessments/TOC & CD_ Contest 2 _ Set B _ 2023 Batch.pdf>). Match the topic against the file title as well as its lecture number. |
+
+Several lecture files carry a title from a different lecture. For example,
+`Lecture 21` holds Turing Machines Part 2 and `Lecture 26` holds code
+generation. Match a file by its content, not its number. The
+[teacher-style profile](../research/teacher-style.md) describes how her
+lectures and papers are built. All past questions are solved in
+[past-papers.md](../subjects/compiler-design/notes/past-papers.md).
 
 Use the [paper audit](../research/first-five.md) for question marks,
 notation choices, and evidence limits. Cite the PDF page number, question

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study hub</title>
+<script>/* Theme before first paint: study:theme = system | light | dark */
+try { var t = localStorage.getItem('study:theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/study.css?v=canvas-2">
+<link rel="stylesheet" href="assets/hub.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to content</a>
+<header class="study-header">
+  <div class="study-bar">
+    <nav class="subject-tabs" id="subject-tabs" aria-label="Subjects"></nav>
+    <div class="bar-end">
+      <nav class="hub-nav" id="hub-nav" aria-label="Sections"></nav>
+      <button type="button" class="btn ghost theme-toggle" id="theme-toggle">Theme: System</button>
+    </div>
+  </div>
+</header>
+<main class="hub-main" id="app" tabindex="-1"><p class="muted">Loading…</p></main>
+
+<dialog class="add-subject" id="add-dialog">
+  <h2>Add another subject</h2>
+  <p>Every subject uses the same parts, so the dashboard, notes, revision sheets and weak-topic tracking work automatically.</p>
+  <ol>
+    <li>Put the syllabus, lecture notes and past papers in <code>subjects/&lt;id&gt;/sources/</code>.</li>
+    <li>Copy <code>subjects/compiler-design/subject.js</code> and list the new blocks and syllabus topics.</li>
+    <li>Write one notes chapter and one quiz file per block, in the format of <code>subjects/AUTHORING.md</code>. In Claude Code you can ask: <em>“Add &lt;subject&gt; to the study hub from the files in &lt;folder&gt;, following subjects/AUTHORING.md.”</em></li>
+    <li>Add the id to <code>subjects/registry.js</code> and run <code>python3 tools/build_notes.py</code>.</li>
+  </ol>
+  <form method="dialog"><button class="btn">Got it</button></form>
+</dialog>
+
+<script src="subjects/registry.js"></script>
+<script src="assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Applies to uploads made from web/ (vercel CLI with web/ as the project root).
+# Generated or local-only folders: the build regenerates them.
+node_modules
+.next
+out
+public/media
+# The course corpus must never be deployed. No loader reads it and
+# scripts/check-content.ts --out fails the build if any of it reaches out/.
+sources
+**/sources/**
+render-output

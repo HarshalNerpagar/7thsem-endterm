@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compiler Design lesson</title>
+<script>
+  /* Theme before paint. study:theme = system | light | dark (shared with the hub).
+     data-theme is set only for an explicit choice; data-scheme always holds the effective scheme. */
+  (() => {
+    const root = document.documentElement;
+    const query = matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      let mode = 'system';
+      try { mode = localStorage.getItem('study:theme') || 'system'; } catch {}
+      if (mode !== 'light' && mode !== 'dark') mode = 'system';
+      if (mode === 'system') root.removeAttribute('data-theme'); else root.dataset.theme = mode;
+      root.dataset.scheme = mode === 'system' ? (query.matches ? 'dark' : 'light') : mode;
+      return mode;
+    };
+    window.studyTheme = { apply, query };
+    apply();
+    query.addEventListener('change', apply);
+  })();
+</script>
 <link rel="stylesheet" href="../assets/study.css">
 <link rel="stylesheet" href="../assets/lesson.css">
 <link rel="stylesheet" href="../assets/topic.css">
@@ -13,13 +32,11 @@
 <a class="skip-link" href="#topic-main">Skip to lesson</a>
 <header class="study-header lesson-top">
   <div class="study-bar">
-    <a class="study-subject roadmap-link" href="../study.html"><span class="course-mark" aria-hidden="true">&gt;_</span>Compiler Design</a>
+    <a class="study-subject" href="../index.html#/compiler-design"><span class="course-mark" aria-hidden="true">&gt;_</span>Compiler Design</a>
     <nav class="study-links" aria-label="Study navigation">
-      <a href="../study.html" class="roadmap-link">Roadmap</a>
-      <details class="lesson-outline" id="outline" hidden>
-        <summary>Steps</summary>
-        <nav id="outline-links" aria-label="Jump to a walkthrough step"></nav>
-      </details>
+      <a href="../index.html#/compiler-design">← Study hub</a>
+      <a href="../index.html#/compiler-design/order">Best order</a>
+      <button type="button" class="ghost-button theme-toggle" id="theme-toggle">Theme: System</button>
     </nav>
   </div>
 </header>
@@ -28,7 +45,12 @@
     <a href="#" id="watch-stage">Watch</a>
     <a href="#" id="walk-stage">Walk through</a>
     <a href="#" id="practice-stage">Practice</a>
-    <button type="button" class="secondary expand-lesson" id="expand-lesson" hidden>Full screen</button>
+    <p class="walk-where" id="walk-where" hidden><span id="walk-chapter"></span><span id="step-progress-copy"></span></p>
+    <details class="lesson-outline" id="outline" hidden>
+      <summary>Steps</summary>
+      <nav id="outline-links" aria-label="Jump to a walkthrough step"></nav>
+    </details>
+    <button type="button" class="ghost-button expand-lesson" id="expand-lesson" hidden>Full screen</button>
   </nav>
   <section id="watch" aria-labelledby="watch-title" hidden>
     <header class="watch-top">
@@ -51,16 +73,20 @@
   </section>
   <section id="walk" hidden aria-labelledby="step-title">
     <header class="step-header">
-      <div class="step-meta"><p class="step-tag" id="step-progress-copy"></p><progress id="step-progress" aria-label="Walkthrough progress"></progress></div>
       <h1 id="step-title" tabindex="-1"></h1>
     </header>
     <div class="board course-board">
+      <div id="walk-keep" class="cd-keep" hidden></div>
       <div id="walk-board" class="course-diagram graph-stage"></div>
-      <p id="walk-caption" class="course-caption"></p>
+      <div class="course-explain">
+        <p id="walk-caption" class="course-caption"></p>
+        <details id="walk-more" class="course-more" hidden><summary>Why?</summary><div></div></details>
+        <div id="walk-predict" class="course-predict" hidden></div>
+      </div>
       <p id="walk-status" class="visually-hidden" role="status"></p>
       <nav class="step-actions" aria-label="Walkthrough controls">
         <a id="previous-step" class="secondary" href="#">Back</a>
-        <button id="replay-step" class="secondary" type="button">Replay move</button>
+        <p class="walk-keys" id="walk-keys" hidden>Keys: ← Back · → Next · 1–4 answer · S Steps · F Full screen</p>
         <a id="next-step" class="study-button advance" href="#">Next</a>
       </nav>
     </div>

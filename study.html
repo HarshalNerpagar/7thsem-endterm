@@ -79,9 +79,10 @@
 <a class="skip-link" href="#roadmap">Skip to topics</a>
 <header class="study-header">
   <div class="study-bar">
-    <a class="study-subject" href="study.html"><span class="course-mark" aria-hidden="true">&gt;_</span>Compiler Design</a>
+    <a class="study-subject" href="index.html#/compiler-design"><span class="course-mark" aria-hidden="true">&gt;_</span>Compiler Design</a>
     <nav class="study-links" aria-label="Study navigation">
-      <a href="study.html" aria-current="page">Roadmap</a>
+      <a href="index.html#/compiler-design">← Study hub</a>
+      <a href="study.html" aria-current="page">Old roadmap</a>
       <a class="foundation-link" href="lessons/00-foundations/start-here.html">Start here</a>
     </nav>
   </div>
@@ -101,9 +102,9 @@
     <section class="coverage" aria-labelledby="coverage-heading">
       <h2 id="coverage-heading">Coverage and progress</h2>
       <p class="coverage-line">Roadmap blocks ready for a first pass <strong>5 / 11</strong></p>
-      <p class="coverage-line">You marked finished <strong id="coverage-finished">0 / 5</strong></p>
-      <progress id="coverage-meter" value="0" max="5" aria-label="Ready blocks you marked finished"></progress>
-      <p class="coverage-line">Blocks with scored work <strong id="coverage-assessed">0 / 5</strong></p>
+      <p class="coverage-line">You marked finished <strong id="coverage-finished">0 / 10</strong></p>
+      <progress id="coverage-meter" value="0" max="10" aria-label="Ready blocks you marked finished"></progress>
+      <p class="coverage-line">Blocks with scored work <strong id="coverage-assessed">0 / 10</strong></p>
       <p class="coverage-note">Counts describe roadmap blocks. Syllabus depth and exam weights vary by block.</p>
       <p class="coverage-note" id="coverage-storage" hidden>Browser storage is off. Marks you record here may be lost when you leave.</p>
       <a href="#marks-panel">Estimate marks under different assumptions</a>
@@ -163,7 +164,7 @@
         <details open>
           <summary><span class="topic-number">1</span><span>Compiler and regex foundations <small class="topic-marker">Start here</small></span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Draw the compiler pipeline and locate the lexer. Define alphabet, string, language and ε. Use union, concatenation and star to write a small token regex. Identify keywords, identifiers, literals and operators. <a class="foundation-link" href="lessons/00-foundations/start-here.html">Open Foundations</a>.</p><p><a href="lessons/00-foundations/topic.html">Writing patterns</a> · Watch, walk through, then practise.</p></div>
+            <div><h3>First pass</h3><p>Draw the compiler pipeline and locate the lexer. Define alphabet, string, language and ε. Use union, concatenation and star to write a small token regex. Identify keywords, identifiers, literals and operators. <a href="lessons/course-topic.html?topic=b01">Open Compiler and regex foundations</a>: film, walkthrough and practice.</p><p class="muted">Older versions: <a class="foundation-link" href="lessons/00-foundations/start-here.html">Foundations</a> · <a href="lessons/00-foundations/topic.html">Writing patterns</a>.</p></div>
             <div><h3>Further practice</h3><p>Formal language hierarchy, extended regex shorthand, equivalences and properties.</p></div>
           </div>
           <div class="topic-tracking" data-tracking="regex"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
@@ -173,7 +174,7 @@
         <details>
           <summary><span class="topic-number">2</span><span>DFA and NFA <small class="topic-marker">After Foundations</small></span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Trace both machines. Follow ε arrows, convert an NFA using subset construction, mark the accepting sets and state the language and regex. <a class="lesson-link" href="lessons/01-automata/topic.html">Open DFA and NFA</a> for the basic moves, two worked films, and scored practice based on Contest 1.</p></div>
+            <div><h3>First pass</h3><p>Trace both machines. Follow ε arrows, convert an NFA using subset construction, mark the accepting sets and state the language and regex. <a href="lessons/course-topic.html?topic=b02">Open DFA and NFA</a>: film, walkthrough and practice ending in Contest 1 Q2.</p><p class="muted">Older version: <a class="lesson-link" href="lessons/01-automata/topic.html">DFA and NFA</a>.</p></div>
             <div><h3>Further practice</h3><p>Thompson construction (base, union, concatenation and star), DFA minimization, manual scanner state layout.</p></div>
           </div>
           <div class="topic-tracking" data-tracking="automata"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
@@ -183,7 +184,7 @@
         <details>
           <summary><span class="topic-number">3</span><span>Lexical analysis and Lex/Flex</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Apply longest match and priority to a short input. Read a Lex rule, predict its action and fill blanks in a small lexer. Know the build steps in the instructor's examples. <a href="lessons/course-topic.html?topic=lexer">Open Lexical analysis and Lex/Flex</a>.</p></div>
+            <div><h3>First pass</h3><p>Apply longest match and priority to a short input. Read a Lex rule, predict its action and fill blanks in a small lexer. Know the build steps in the instructor's examples. <a href="lessons/course-topic.html?topic=b03">Open Lexical analysis and Lex/Flex</a>.</p><p class="muted">Older version: <a href="lessons/course-topic.html?topic=lexer">Lex/Flex</a>.</p></div>
             <div><h3>Further practice</h3><p>Lookahead, whitespace and comment rules, lexical errors and recovery, buffering, token stream formatting, scanner trade-offs, specification and testing.</p></div>
           </div>
           <div class="topic-tracking" data-tracking="lexer"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
@@ -193,7 +194,7 @@
         <details>
           <summary><span class="topic-number">4</span><span>CFG, ambiguity and PDA</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Identify grammar symbols and productions. Write leftmost and rightmost derivations, draw a parse tree, and demonstrate ambiguity with two trees for one string. Trace a simple stack move and practise the course's CFG-to-PDA pattern. <a href="lessons/course-topic.html?topic=cfg">Open CFG, ambiguity and PDA</a>.</p></div>
+            <div><h3>First pass</h3><p>Identify grammar symbols and productions. Write leftmost and rightmost derivations, draw a parse tree, and demonstrate ambiguity with two trees for one string. Trace a simple stack move and practise the course's CFG-to-PDA pattern. <a href="lessons/course-topic.html?topic=b04">Open CFG, ambiguity and PDA</a>.</p><p class="muted">Older version: <a href="lessons/course-topic.html?topic=cfg">CFG and PDA</a>.</p></div>
             <div><h3>Further practice</h3><p>CNF, acceptance by final state or empty stack, CFG–PDA equivalence, grammar for expressions, assignments, booleans and control flow.</p></div>
           </div>
           <div class="topic-tracking" data-tracking="cfg"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
@@ -203,55 +204,60 @@
         <details>
           <summary><span class="topic-number">5</span><span>Predictive parsing</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Remove direct left recursion, left-factor, compute FIRST and FOLLOW including ε, fill an LL(1) table and explain a conflict or trace a short input. <a href="lessons/course-topic.html?topic=predictive">Open Predictive parsing</a>.</p></div>
+            <div><h3>First pass</h3><p>Remove direct left recursion, left-factor, compute FIRST and FOLLOW including ε, fill an LL(1) table and explain a conflict or trace a short input. <a href="lessons/course-topic.html?topic=b05">Open Predictive parsing</a>.</p><p class="muted">Older version: <a href="lessons/course-topic.html?topic=predictive">Predictive parsing</a>.</p></div>
             <div><h3>Further practice</h3><p>Indirect recursion, recursive descent and backtracking, predictive driver and recovery, precedence, associativity and dangling-else.</p></div>
           </div>
           <div class="topic-tracking" data-tracking="predictive"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
         </details>
       </li>
-      <li>
+      <li id="bottomup">
         <details>
           <summary><span class="topic-number">6</span><span>Bottom-up parsing</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Read a dotted item. Given an automaton, fill shift, reduce, accept and error entries in SLR(1) and CLR(1). Explain the conflict result and do one short stack trace. Start with the supplied mid-sem formats.</p></div>
+            <div><h3>First pass</h3><p>Read a dotted item. Given an automaton, fill shift, reduce, accept and error entries in SLR(1) and CLR(1). Explain the conflict result and do one short stack trace. Start with the supplied mid-sem formats. <a href="lessons/course-topic.html?topic=bottomup">Open Bottom-up parsing</a>.</p></div>
             <div><h3>Further practice</h3><p>Build LR(0) closure and GOTO sets, compute LR(1) lookaheads, construct CLR and LALR state sets, diagnose both conflict types, read small Yacc/Bison or PLY specs and precedence declarations.</p></div>
           </div>
+          <div class="topic-tracking" data-tracking="bottomup"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
         </details>
       </li>
-      <li>
+      <li id="tac">
         <details>
           <summary><span class="topic-number">7</span><span>AST, types and intermediate code</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Turn a parse tree into a small AST. Apply an arithmetic or assignment type rule with widening. Write three-address code, count temporaries, identify leaders and split basic blocks. Write labels and jumps for one <code>if</code> or loop.</p></div>
+            <div><h3>First pass</h3><p>Turn a parse tree into a small AST. Apply an arithmetic or assignment type rule with widening. Write three-address code, count temporaries, identify leaders and split basic blocks. Write labels and jumps for one <code>if</code> or loop. <a href="lessons/course-topic.html?topic=tac">Open AST, types and intermediate code</a>.</p></div>
             <div><h3>Further practice</h3><p>Type constructors, nominal vs. structural equivalence, static vs. dynamic types, boolean and relational TAC including short-circuiting, remaining control-flow forms, break/continue targets.</p></div>
           </div>
+          <div class="topic-tracking" data-tracking="tac"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
         </details>
       </li>
-      <li>
+      <li id="turing">
         <details>
           <summary><span class="topic-number">8</span><span>Turing machines and decidability</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Trace state, tape, head, and one or two moves. Distinguish halt, loop, accept and reject. Compare recognizable and decidable languages, including complement facts. State the Halting Problem, reduction direction, Rice's theorem, and give a small example.</p></div>
+            <div><h3>First pass</h3><p>Trace state, tape, head, and one or two moves. Distinguish halt, loop, accept and reject. Compare recognizable and decidable languages, including complement facts. State the Halting Problem, reduction direction, Rice's theorem, and give a small example. <a href="lessons/course-topic.html?topic=turing">Open Turing machines and decidability</a>.</p></div>
             <div><h3>Further practice</h3><p>TM variants, Church–Turing thesis, a worked reduction proof, and the consequences for analysis and optimization.</p></div>
           </div>
+          <div class="topic-tracking" data-tracking="turing"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
         </details>
       </li>
-      <li>
+      <li id="runtime">
         <details>
           <summary><span class="topic-number">9</span><span>Runtime and code generation</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Label stack, heap, static and code areas. Trace a small call frame and parameter example. Map short arithmetic or branch IR to assembly and identify opcode, operand and addressing mode.</p></div>
+            <div><h3>First pass</h3><p>Label stack, heap, static and code areas. Trace a small call frame and parameter example. Map short arithmetic or branch IR to assembly and identify opcode, operand and addressing mode. <a href="lessons/course-topic.html?topic=runtime">Open Runtime and code generation</a>.</p></div>
             <div><h3>Further practice</h3><p>Calling conventions and saved registers, heap allocation, liveness, interference graphs, coloring and spilling, virtual machine and IR-to-bytecode mapping.</p></div>
           </div>
+          <div class="topic-tracking" data-tracking="runtime"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
         </details>
       </li>
-      <li>
+      <li id="optimization">
         <details>
           <summary><span class="topic-number">10</span><span>Optimization, complexity and testing</span></summary>
           <div class="topic-body">
-            <div><h3>First pass</h3><p>Transform a short example using constant folding and propagation, dead-code elimination or one peephole rule. Explain in a sentence what changed and why it is valid. Define P, NP and NP-hardness at the course level, and give examples of unit and regression tests.</p></div>
+            <div><h3>First pass</h3><p>Transform a short example using constant folding and propagation, dead-code elimination or one peephole rule. Explain in a sentence what changed and why it is valid. Define P, NP and NP-hardness at the course level, and give examples of unit and regression tests. <a href="lessons/course-topic.html?topic=optimization">Open Optimization, complexity and testing</a>.</p></div>
             <div><h3>Further practice</h3><p>Strength reduction, unreachable vs. useless assignments, interactions and phase ordering, heuristics and optimization limits, pipeline integration and fuzzing.</p></div>
           </div>
+          <div class="topic-tracking" data-tracking="optimization"><label><input type="checkbox"> I finished this first pass</label><span data-result></span></div>
         </details>
       </li>
       <li>

@@ -1,3 +1,78 @@
+/* UX tokens v1. Keep identical in hub.css and course-topic.css. */
+:root {
+  --r-mark: 4px; --r-card: 8px; --r-surface: 12px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --fs-h1: 2rem; --fs-h2: 1.5rem; --fs-h3: 1.25rem; --fs-body: 1.125rem;
+  --fs-ui: 1rem; --fs-small: .875rem; --fs-label: .78rem;
+  /* meanings (light) */
+  --focus: #8a5300;  --focus-bg: #fdf5e4;   /* look here now */
+  --exam: #1d5d99;   --exam-bg: #eef5fc;    /* what the paper asks you to write */
+  --trap: #a8321f;   --trap-bg: #fdeeeb;    /* trap, clash, wrong */
+  --ok: #104a40;     --ok-bg: #d9f1e9;      /* reason, evidence, correct */
+  --ring: var(--ink);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --focus: #ffcc92;  --focus-bg: #262418;
+  --exam: #8cc8ff;   --exam-bg: #162636;
+  --trap: #efb2bb;   --trap-bg: #2a1c22;
+  --ok: #b4f2dc;     --ok-bg: #183144;
+} }
+/* The board is always dark, so its meanings are fixed. */
+.board { --focus: #ffcc92; --focus-bg: #413729; --exam: #8cc8ff; --exam-bg: #162636;
+  --trap: #efb2bb; --trap-bg: #3f2934; --ok: #b4f2dc; --ok-bg: #20584f; --ring: var(--graph-ink); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--r-mark); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Explicit theme choice (study:theme, set in <head>). [data-theme] beats the media queries above
+   and in study.css. With "system" the attribute is absent and prefers-color-scheme applies. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f2f6f8; --ink: #182834; --muted-ink: #4f626e; --line: #d2dee3; --paper: #ffffff;
+  --accent-ink: #104a40; --accent-fill: #d9f1e9; --signal: #9b4819;
+  --button: #145342; --button-ink: #ffffff; --signal-control: #126c54;
+  --focus: #8a5300; --focus-bg: #fdf5e4; --exam: #1d5d99; --exam-bg: #eef5fc;
+  --trap: #a8321f; --trap-bg: #fdeeeb; --ok: #104a40; --ok-bg: #d9f1e9;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #111c26; --ink: #ecf1fa; --muted-ink: #afbed2; --line: #364559; --paper: #172631;
+  --accent-ink: #d1fff0; --accent-fill: #21594d; --signal: #ffc28b;
+  --button: #adebd5; --button-ink: #0c3129; --signal-control: #84d3ba;
+  --focus: #ffcc92; --focus-bg: #262418; --exam: #8cc8ff; --exam-bg: #162636;
+  --trap: #efb2bb; --trap-bg: #2a1c22; --ok: #b4f2dc; --ok-bg: #183144;
+}
+
+/* Board surface. Dark by default; light in the light scheme unless a lesson hard-codes
+   dark-board colours (course-topic.js adds .board-fixed-dark). Measured AA in both. */
+.course-board {
+  --board-bg: #122536; --board-pad: clamp(10px, 1.6vw, 20px);
+  --board-button: #adebd5; --board-button-ink: #0c3129;
+  background: var(--board-bg);
+  border-radius: var(--r-surface);
+  padding: var(--board-pad);
+}
+:root[data-scheme="light"] #walk:not(.board-fixed-dark) .course-board {
+  --board-bg: #ffffff;
+  --graph-ink: #182834; --graph-muted: #4f626e; --graph-line: #c3d1d8; --graph-fill: #eef3f6;
+  --graph-focus: #104a40; --graph-active: #d9f1e9; --graph-signal: #8a5300;
+  --focus: #8a5300; --focus-bg: #fdf5e4; --exam: #1d5d99; --exam-bg: #eef5fc;
+  --trap: #a8321f; --trap-bg: #fdeeeb; --ok: #104a40; --ok-bg: #d9f1e9;
+  --ring: #182834; --board-button: #145342; --board-button-ink: #ffffff;
+  border-color: var(--line);
+}
+.course-board :is(.edge text, .start-label) { stroke: var(--board-bg); }
+.course-board .digit[data-state="read"] { background: var(--graph-fill); }
+
+/* Ghost button: the outlined half of the one button pair. */
+.ghost-button {
+  font: inherit; font-size: var(--fs-small); font-weight: 650;
+  min-height: 40px; padding: var(--s1) var(--s3);
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer;
+}
+.ghost-button:hover { border-color: var(--muted-ink); }
+.theme-toggle { min-width: 9.5rem; }
+
 .course-main:fullscreen {
   width: 100%;
   margin: 0;
@@ -5,34 +80,239 @@
   background: var(--canvas);
   padding: clamp(12px, 2vw, 36px);
 }
-.course-board { gap: 8px; }
+
+/* ---- Walkthrough layout: one column, viewport-height, board takes the free space. ---- */
+body.walk-mode { min-height: 100dvh; display: flex; flex-direction: column; }
+body.walk-mode .course-main {
+  flex: 1 0 auto; display: flex; flex-direction: column;
+  width: min(80rem, calc(100% - clamp(24px, 3.4vw, 72px)));
+  margin-block: var(--s3);
+}
+body.walk-mode .topic-stages { margin-bottom: var(--s2); padding-bottom: var(--s2); }
+.topic-stages > a { border-radius: var(--r-card); }
+.walk-where {
+  margin: 0 0 0 var(--s2); color: var(--muted-ink); font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums; min-width: 0;
+}
+#walk-chapter:not(:empty)::after { content: " · "; }
+.topic-stages .lesson-outline { margin-inline-start: auto; }
+body.walk-mode .expand-lesson { margin-inline-start: 0; }
+.course-main .lesson-outline summary { border-radius: var(--r-card); min-height: 40px; display: flex; align-items: center; }
+.course-main #outline-links { border-radius: var(--r-card); width: min(22rem, calc(100vw - 32px)); }
+.lesson-outline .course-sources {
+  margin: var(--s3) var(--s1) var(--s1); padding-top: var(--s2);
+  border-top: 1px solid var(--line); font-size: var(--fs-small);
+}
+.lesson-outline .course-sources li { margin-block: var(--s1); }
+
+#walk { flex: 1 0 auto; display: flex; flex-direction: column; }
+#walk .step-header { margin: 0 0 var(--s2); }
+#step-title { margin: 0; font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -.01em; }
+#step-title:focus { outline: none; }
+
+.course-board { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--s3); }
+.cd-keep {
+  display: flex; flex-wrap: wrap; gap: var(--s1) 20px;
+  padding: 6px var(--s3); color: var(--graph-muted);
+  font: 500 .95rem/1.4 ui-monospace, monospace;
+  border: 1px solid var(--graph-line); border-radius: var(--r-card);
+}
 .course-diagram {
+  flex: 1 1 auto;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 13px;
-  min-height: clamp(200px, 37vh, 540px);
-  padding: clamp(12px, 2vw, 31px);
-  overflow-x: auto;
+  min-height: clamp(180px, 28vh, 420px);
+  margin: 0;
+  padding: clamp(8px, 1.4vw, 24px);
+  overflow: auto;
 }
 .course-diagram > * { margin-block: 0; max-width: 100%; }
 .course-diagram svg { min-width: min(360px, 100%); }
+.course-diagram .study-diagram { border: 0; padding: 0; background: none; box-shadow: none; }
+.course-diagram h2 { font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.2; }
+.course-diagram :is(table, pre, .study-diagram) { min-width: 0; max-width: 100%; }
+.course-diagram table { font-size: clamp(.95rem, 1.05vw, 1.15rem); }
+.course-diagram :is(td, th) { border-color: var(--graph-line); padding: 5px 9px; }
+.course-diagram thead th { color: var(--graph-muted); }
+.course-diagram pre { padding: 10px; overflow: auto; background: var(--graph-fill); border-radius: var(--r-card); }
+
+.course-explain {
+  display: grid; gap: var(--s3); justify-items: start;
+  padding-top: var(--s3); border-top: 1px solid var(--graph-line);
+}
 .course-caption {
-  justify-self: center;
-  width: min(100%, 68rem);
-  padding: 10px 15px;
+  max-width: 62ch;
   margin: 0;
   color: var(--graph-ink);
-  border-inline-start: 3px solid var(--graph-focus);
-  background: var(--graph-fill);
-  border-radius: 0 8px 8px 0;
-  font-size: clamp(1.02rem, 1.45vw, 1.21rem);
-  line-height: 1.42;
+  font-size: clamp(1.05rem, 1.2vw, 1.25rem);
+  line-height: 1.5;
 }
-.course-caption strong { color: var(--graph-focus); }
-.course-board .step-actions { background: transparent; border-color: var(--graph-line); margin-top: 0; position: static; }
-.course-board .secondary { background: var(--graph-fill); color: var(--graph-ink); border-color: var(--graph-line); }
+.course-caption br { content: ""; display: block; margin-top: .45em; }
+.course-explain strong { color: inherit; font-weight: 650; }
+.course-more { max-width: 62ch; color: var(--graph-ink); }
+.course-more summary { color: var(--graph-muted); font-size: var(--fs-small); font-weight: 650; width: fit-content; }
+.course-more > div { margin-top: var(--s2); line-height: 1.5; }
+
+/* Action bar: sticky at the bottom of the viewport, the only filled button is Next. */
+.course-board .step-actions {
+  position: sticky; bottom: 0; z-index: 2;
+  display: flex; align-items: center; flex-wrap: nowrap; gap: var(--s3);
+  margin: 0 calc(-1 * var(--board-pad)) calc(-1 * var(--board-pad));
+  padding: var(--s2) var(--board-pad);
+  background: var(--board-bg);
+  border-top: 1px solid var(--graph-line);
+  border-radius: 0 0 var(--r-surface) var(--r-surface);
+}
+.course-board .step-actions :is(.secondary, .study-button) { min-height: 44px; border-radius: var(--r-card); flex: 0 0 auto; }
+.course-board .secondary { background: transparent; color: var(--graph-ink); border-color: var(--graph-line); }
+.course-board .secondary:hover { border-color: var(--graph-ink); }
 .course-board a.secondary, .course-question-nav a.secondary { display: inline-flex; align-items: center; text-decoration: none; }
+.course-board .study-button { background: var(--board-button); color: var(--board-button-ink); border-color: var(--board-button); min-width: 8rem; }
+.course-board .study-button[aria-disabled="true"] {
+  background: transparent; color: var(--graph-muted); border: 1px dashed var(--graph-line);
+  cursor: not-allowed; text-decoration: none;
+}
+.walk-keys { flex: 1 1 auto; margin: 0; text-align: center; color: var(--graph-muted); font-size: var(--fs-small); }
+
+/* ---- Board vocabulary (docs/lesson-brief.md). One .is-focus per step; .active is a permanent alias. ---- */
+:is(.course-diagram, .cd-keep) :is(.is-focus, .active) {
+  color: var(--focus);
+  background-color: var(--focus-bg);
+  border-color: var(--focus);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-radius: var(--r-mark);
+}
+:is(.course-diagram, .cd-keep) .is-evidence {
+  outline: 2px dashed var(--ok);
+  outline-offset: 2px;
+  border-radius: var(--r-mark);
+}
+:is(.course-diagram, .cd-keep) .is-new { animation: cd-new 1.6s ease-out both; }
+@keyframes cd-new { from { background-color: var(--ok-bg); } }
+:is(.course-diagram, .cd-keep) .is-done { opacity: .6; }
+:root[data-scheme="light"] #walk:not(.board-fixed-dark) .is-done { opacity: .65; }
+:is(.course-diagram, .cd-keep) .is-clash {
+  outline: 2px solid var(--trap);
+  outline-offset: 1px;
+  background-color: var(--trap-bg);
+  border-radius: var(--r-mark);
+}
+:is(.course-diagram, .cd-keep) .is-clash::after { content: " ✕"; color: var(--trap); }
+:is(.course-diagram, .cd-keep) .is-hidden {
+  position: relative;
+  color: transparent !important;
+  background-color: var(--graph-fill);
+  border-radius: var(--r-mark);
+}
+:is(.course-diagram, .cd-keep) .is-hidden:not(td, th, tr, div, p, li) { display: inline-block; min-width: 1.6em; text-align: center; }
+:is(.course-diagram, .cd-keep) .is-hidden * { color: transparent !important; visibility: hidden; }
+:is(.course-diagram, .cd-keep) .is-hidden::before {
+  content: "?"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--graph-muted); font-weight: 700; visibility: visible;
+}
+:is(.course-diagram, .cd-keep) .is-pointed {
+  outline: 3px solid var(--graph-ink);
+  outline-offset: 2px;
+  animation: cd-point .9s ease-in-out 2;
+}
+@keyframes cd-point { 50% { outline-width: 5px; outline-offset: 4px; } }
+:is(.course-diagram, .cd-keep) :is(td, th):is(.is-focus, .active, .is-clash) { outline-offset: -2px; }
+:is(.course-diagram, .cd-keep) :is(td, th):is(.is-evidence, .is-pointed) { outline-offset: -3px; }
+.course-diagram svg :is(.is-focus, .active) { outline: none; background: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.course-diagram, .cd-keep) .is-new { box-shadow: inset 2px 0 0 var(--ok); }
+}
+/* In the caption (and Why? / predict text) the same classes become a matching underline. */
+.course-explain :is(.is-focus, .active, .is-evidence) {
+  color: inherit; background: none; outline: none;
+  text-decoration: underline 2px; text-underline-offset: .22em; text-decoration-skip-ink: none;
+}
+.course-explain :is(.is-focus, .active) { text-decoration-color: var(--focus); }
+.course-explain .is-evidence { text-decoration-color: var(--ok); }
+
+/* Containers (replace inline styles). Two boxes deep at most: board > card. */
+.cd-side { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s4) 40px; }
+.cd-state {
+  display: inline-block; vertical-align: top; text-align: left;
+  margin: var(--s1); padding: 6px var(--s3);
+  border: 1px solid var(--graph-line); border-radius: var(--r-card);
+  background: var(--graph-fill); font-family: ui-monospace, monospace;
+}
+.course-diagram .cd-split, .course-diagram :is(td, th).cd-split { border-left: 3px solid var(--graph-muted); }
+.course-board .callout {
+  max-width: 52rem; text-align: left;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--graph-line); border-left-width: 3px; border-radius: var(--r-card);
+}
+.course-board .callout > * { margin-block: 0 var(--s1); }
+.course-board .callout > :last-child { margin-bottom: 0; }
+.course-board .callout-label {
+  margin: 0 0 var(--s1); font-size: var(--fs-label); font-weight: 760;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--graph-muted);
+}
+.course-board .callout--meaning { border-left-color: var(--focus); }
+.course-board .callout--meaning > .callout-label { color: var(--focus); }
+.course-board .callout--exam { border-left-color: var(--exam); }
+.course-board .callout--exam > .callout-label { color: var(--exam); }
+.course-board .callout--trap { border-left-color: var(--trap); }
+.course-board .callout--trap > .callout-label { color: var(--trap); }
+.course-board .cd-state .callout, .course-board .callout .callout { border: 0; padding: 0; }
+
+/* ---- Predict: answer before Next. ---- */
+.course-predict {
+  width: min(100%, 72rem); margin: 0; padding: var(--s3) var(--s4);
+  border: 1px solid var(--graph-line); border-left: 3px solid var(--ok);
+  border-radius: var(--r-card); background: var(--graph-fill);
+}
+.course-predict-tag {
+  margin: 0 0 var(--s1); color: var(--graph-muted);
+  font-size: var(--fs-label); font-weight: 760; letter-spacing: .06em; text-transform: uppercase;
+}
+.course-predict-prompt { margin: 0 0 var(--s3); font-size: 1.08rem; line-height: 1.45; }
+.course-predict-options { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.course-predict-options button, .predict-check {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  min-height: 44px; padding: var(--s2) var(--s3);
+  font: inherit; text-align: left; cursor: pointer;
+  color: var(--graph-ink); background: var(--board-bg);
+  border: 1px solid var(--graph-line); border-radius: var(--r-card);
+}
+.course-predict-options button:hover:not(:disabled), .predict-check:hover:not(:disabled) { border-color: var(--graph-ink); }
+.course-predict-options button:disabled { cursor: default; }
+.course-predict-options button:disabled:not([data-grade]) { opacity: .6; }
+.option-key {
+  display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em;
+  color: var(--graph-muted); border: 1px solid var(--graph-line); border-radius: var(--r-mark);
+  font: 650 var(--fs-small)/1 ui-monospace, monospace;
+}
+.course-predict-options button[data-grade="correct"] { border-color: var(--ok); background: var(--ok-bg); color: var(--graph-ink); opacity: 1; }
+.course-predict-options button[data-grade="review"] { border-color: var(--trap); background: var(--trap-bg); color: var(--trap); text-decoration: line-through; opacity: 1; }
+.course-predict-options button[data-grade] .option-key { color: inherit; border-color: currentColor; }
+.course-predict-typed { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: stretch; }
+.course-predict-typed input {
+  min-height: 44px; width: min(100%, 22rem); padding: var(--s2) var(--s3);
+  font: 600 1.08rem ui-monospace, monospace;
+  color: var(--graph-ink); background: var(--board-bg);
+  border: 1px solid var(--graph-muted); border-radius: var(--r-card);
+}
+.course-predict-typed input[data-grade="correct"] { border-color: var(--ok); background: var(--ok-bg); }
+.predict-check { font-weight: 650; }
+.course-predict-feedback { margin: var(--s3) 0 0; padding-left: var(--s3); line-height: 1.5; border-left: 3px solid var(--graph-line); }
+.course-predict-feedback:empty { display: none; }
+.course-predict-feedback[data-grade="review"] { border-left-color: var(--trap); }
+.course-predict-feedback[data-grade="correct"] { border-left-color: var(--ok); }
+.course-predict-feedback strong { font-weight: 700; }
+.predict-show {
+  display: inline-block; margin-top: var(--s2); padding: var(--s1) 0; min-height: 32px;
+  font: inherit; font-size: var(--fs-small); color: var(--graph-muted);
+  background: none; border: 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+}
+.predict-show:hover { color: var(--graph-ink); }
+
+/* ---- Shared board pieces from older lessons. ---- */
 .study-tiles, .study-flow {
   display: flex;
   align-items: center;
@@ -48,23 +328,24 @@
   min-height: 2em;
   background: var(--graph-fill);
   border: 1px solid var(--graph-line);
-  border-radius: 8px;
+  border-radius: var(--r-card);
 }
 .study-tiles { font: 650 clamp(1.2rem, 2.8vw, 2.48rem)/1.4 ui-monospace, monospace; }
 .study-flow { font-size: clamp(1.04rem, 2vw, 1.55rem); }
-.course-diagram .active {
-  color: var(--graph-signal);
-  border-color: var(--graph-signal);
-  background: #413729;
-}
-.course-diagram h2 { font-size: clamp(1.25rem, 2.5vw, 2.12rem); line-height: 1.15; }
-.course-diagram :is(table, pre, .study-diagram) { min-width: 0; max-width: 100%; }
-.course-diagram :is(td, th) { border-color: var(--graph-line); padding: 5px 9px; }
-.course-diagram thead th { color: var(--graph-focus); }
-.course-diagram pre { padding: 10px; overflow: auto; background: var(--graph-fill); border-radius: 8px; }
+.study-tiles .used { opacity: .66; }
+.warm-input { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px 12px; color: var(--graph-muted); }
+.warm-graph { width: min(100%, 42rem); color: var(--graph-muted); }
+.warm-graph text { fill: var(--graph-ink); font: 680 21px "Atkinson Hyperlegible Next", sans-serif; }
+.warm-node { fill: var(--graph-fill); stroke: var(--graph-muted); stroke-width: 2.5; }
+.warm-node.possible { fill: var(--graph-active); stroke: var(--graph-focus); }
+.warm-node.stopped { fill: var(--trap-bg); stroke: var(--trap); }
+.warm-graph .warm-arrow-focus { color: var(--graph-signal); }
+
+/* ---- Practice stage (page tokens, follows the theme). ---- */
 .course-question { width: min(100%, 64rem); }
-.course-question fieldset { padding: 11px; margin: 0; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
-.course-question legend { max-width: 100%; padding: 0 7px; font-weight: 650; }
+.course-question fieldset { padding: var(--s3); margin: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--paper); }
+.course-question legend { float: left; width: 100%; padding: 0; margin: 0 0 .6rem; font-weight: 650; }
+.course-question legend + * { clear: both; }
 .course-question legend > p:first-child { margin-top: 0; }
 .course-choice {
   display: flex;
@@ -73,7 +354,7 @@
   margin: 5px 0;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-card);
   cursor: pointer;
 }
 .course-choice:has(:checked) { background: var(--accent-fill); color: var(--accent-ink); border-color: var(--signal-control); }
@@ -86,7 +367,7 @@
   background: var(--canvas);
   color: var(--ink);
   border: 1px solid var(--signal-control);
-  border-radius: 8px;
+  border-radius: var(--r-card);
   font: 600 1rem ui-monospace, monospace;
 }
 .course-question-nav, .course-practice-actions {
@@ -96,10 +377,11 @@
   align-items: center;
   margin-top: 11px;
 }
+.course-practice-actions :is(.study-button, .secondary) { min-height: 44px; border-radius: var(--r-card); }
 .course-question-nav a, .course-help summary, .course-paper summary { font-weight: 650; }
 .course-help, .course-paper, .course-sources { margin-top: 14px; }
 .course-feedback { margin: 8px 0 0; }
-.course-feedback:not(:empty) { padding: 8px 12px; border-inline-start: 3px solid var(--signal); background: var(--paper); }
+.course-feedback:not(:empty) { padding: 8px 12px; border-inline-start: 3px solid var(--trap); background: var(--paper); border-radius: 0 var(--r-card) var(--r-card) 0; }
 .course-feedback[data-grade="correct"] { border-inline-start-color: var(--signal-control); }
 .course-score {
   width: min(100%, 68rem);
@@ -107,25 +389,17 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-inline-start: 4px solid var(--signal-control);
-  border-radius: 10px;
+  border-radius: var(--r-card);
 }
 .course-result-top { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .course-score > strong { font-size: 1.7rem; color: var(--accent-ink); }
 .course-score p { margin: 3px 0; }
 .course-skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 8px; margin-top: 12px; }
-.course-skill { background: var(--paper); border: 1px solid var(--line); padding: 10px; border-radius: 8px; }
-.course-skill[data-grade="review"] { border-top: 3px solid var(--signal); }
+.course-skill { background: var(--paper); border: 1px solid var(--line); padding: 10px; border-radius: var(--r-card); }
+.course-skill[data-grade="review"] { border-top: 3px solid var(--trap); }
 .course-skill[data-grade="correct"] { border-top: 3px solid var(--signal-control); }
 .course-skill h2 { font-size: 1.1rem; margin: 0; }
 .course-skill p { margin: 5px 0; }
 .course-skill a { color: var(--accent-ink); margin-inline-end: 9px; }
-.course-paper { max-width: 68rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.course-paper { max-width: 68rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-card); }
 .course-sources { color: var(--muted-ink); font-size: .92rem; }
-.warm-input { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px 12px; color: var(--graph-muted); }
-.study-tiles .used { opacity: .66; }
-.warm-graph { width: min(100%, 42rem); color: var(--graph-muted); }
-.warm-graph text { fill: var(--graph-ink); font: 680 21px "Atkinson Hyperlegible Next", sans-serif; }
-.warm-node { fill: var(--graph-fill); stroke: var(--graph-muted); stroke-width: 2.5; }
-.warm-node.possible { fill: var(--graph-active); stroke: var(--graph-focus); }
-.warm-node.stopped { fill: #3f2934; stroke: #efb2bb; }
-.warm-graph .warm-arrow-focus { color: var(--graph-signal); }

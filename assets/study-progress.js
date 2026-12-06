@@ -1,5 +1,5 @@
 (() => {
-  const topics = ['regex', 'automata', 'lexer', 'cfg', 'predictive'];
+  const topics = ['regex', 'automata', 'lexer', 'cfg', 'predictive', 'bottomup', 'tac', 'turing', 'runtime', 'optimization', 'phases', 'thompson', 'scanner', 'grammars', 'llfull', 'b01', 'b02', 'b03', 'b04', 'b05'];
   const key = 'compiler-design:progress:v1';
   let state = { scores: {}, completed: {} };
   try {

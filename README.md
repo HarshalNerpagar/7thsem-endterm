@@ -16,7 +16,36 @@ git clone https://github.com/HarshalNerpagar/7thsem-endterm.git
 cd 7thsem-endterm
 ```
 
-On macOS, run `open study.html`. On Windows, open `study.html` from File Explorer.
+On macOS, run `open index.html`. On Windows, open `index.html` from File Explorer.
+
+## Study hub
+
+`index.html` is the entry point. It has one tab per subject; Compiler Design
+is the first. For each subject it shows:
+
+- **Dashboard** · the share of syllabus topics you have covered, practised and
+  mastered, an exam countdown, the next best step, and your weak topics.
+  Wrong answers you marked "I'm sure" are flagged first.
+- **Notes** · one full chapter per syllabus block. Each chapter covers the
+  plain-English concepts, analogies, the instructor's worked examples, how the
+  block is asked, recipes, traps and practice. Mark a chapter read when you
+  finish it.
+- **Revise** · the same chapters cut down to **1 day**, **2 hours** and
+  **30 minutes**.
+- **Past papers** · every question from Contest 1, both Contest 2 sets and
+  both written mid-sems, with a model answer in the layout a marker expects.
+- **Practice** · tagged questions per block, a weak-topics set and a mixed
+  test. Wrong options explain the exact step that went wrong.
+
+The [grammar lab](grammar-lab.html) checks written answers for blocks 05 and
+06. Type a grammar to get FIRST/FOLLOW, the LL(1) table, LR(0) and LR(1) item
+sets step by step, SLR/CLR/LALR tables with conflicts marked, and an animated
+parse trace. The narrated films and walkthroughs for blocks 01–05 stay in
+`study.html` and are linked from each block.
+
+Progress is saved in your browser. To add a subject, follow
+[subjects/AUTHORING.md](subjects/AUTHORING.md). After editing a notes
+chapter, run `python3 tools/build_notes.py` (requires `pip install markdown`).
 
 - **Contributors** can start with the [contribution guide](CONTRIBUTING.md).
 - **Claude Code and other coding agents** have a [Claude entry point](CLAUDE.md)
@@ -29,18 +58,32 @@ On macOS, run `open study.html`. On Windows, open `study.html` from File Explore
 
 ## Available lessons
 
-[Foundations](lessons/00-foundations/start-here.html) starts with
-one line of source code and teaches the words used in the lessons.
-[Writing patterns](lessons/00-foundations/topic.html) takes you through a
-tutor-led regex video, a self-paced walkthrough, and a scored practice session
-with links back to the moves worth reviewing.
-[DFA and NFA](lessons/01-automata/topic.html) opens with a short lesson on
-one input digit, one branch, and one ε move before the full Contest 1
-worked example. The next three lessons run through
-[Lex/Flex](lessons/course-topic.html?topic=lexer),
-[CFG, ambiguity and PDA](lessons/course-topic.html?topic=cfg) and
-[Predictive parsing](lessons/course-topic.html?topic=predictive).
-Each has a narrated film, a walkthrough, scored checks and paper practice.
+Every syllabus block has a narrated film, a step-by-step walkthrough with
+predict-before-reveal questions, and scored practice ending in a blank-page
+paper question. Open them from **Film + lesson** on the hub dashboard, or
+directly:
+
+| Block | Lesson | Film |
+|---|---|---|
+| 01 | [Compiler and regex foundations](lessons/course-topic.html?topic=b01) | 12:46 |
+| 02 | [DFA and NFA](lessons/course-topic.html?topic=b02) | 15:30 |
+| 03 | [Lexical analysis and Lex/Flex](lessons/course-topic.html?topic=b03) | 15:18 |
+| 04 | [CFG, ambiguity and PDA](lessons/course-topic.html?topic=b04) | 13:56 |
+| 05 | [Predictive parsing (LL(1))](lessons/course-topic.html?topic=b05) | 14:15 |
+| 06 | [Bottom-up parsing (SLR, CLR, LALR)](lessons/course-topic.html?topic=bottomup) | 15:44 |
+| 07 | [AST, types and TAC](lessons/course-topic.html?topic=tac) | 13:09 |
+| 08 | [Turing machines and decidability](lessons/course-topic.html?topic=turing) | 14:08 |
+| 09 | [Runtime and code generation](lessons/course-topic.html?topic=runtime) | 13:35 |
+| 10 | [Optimization, complexity and testing](lessons/course-topic.html?topic=optimization) | 12:42 |
+
+Blocks 01–05 were rebuilt from written blueprints
+([curriculum design](docs/curriculum-design.md)); each folder's
+`blueprint.md` maps every syllabus topic to its film chapter, walkthrough
+steps and checks. The earlier lessons
+([Foundations](lessons/00-foundations/start-here.html),
+[Writing patterns](lessons/00-foundations/topic.html),
+[DFA and NFA](lessons/01-automata/topic.html), and the first Lex/Flex, CFG
+and predictive-parsing lessons) stay available as "Old lesson" links.
 
 Record finished blocks and view scores in the study roadmap. Its marks
 scenarios use assumptions about the paper and your accuracy. The

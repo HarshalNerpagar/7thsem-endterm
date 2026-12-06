@@ -1,0 +1,254 @@
+/* Notes, revision sheets and past papers: the generated notes HTML
+   (tools/build_notes.py, callouts already decorated) at a 68ch reading measure.
+   Spec: research/ux-v2/visual-design.md §3 and research/ux-council/unified-spec.md.
+   Four meanings: amber = Meaning (look here), blue = Exam, rose = Trap, teal = reason.
+   Analogy / Yaad rakho / Tiny example are a neutral aside. `strong` is ink, never a hue.
+   Tokens come from app/globals.css; this file adds no colours of its own. */
+
+.notes-prose {
+  --np-measure: 68ch;
+  max-width: var(--np-measure);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: var(--foreground);
+  font-feature-settings: "cv11", "ss01";
+  overflow-wrap: break-word;
+}
+
+/* ---------- headings ---------- */
+.notes-prose h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  margin: 3.5rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.notes-prose > h2:first-child,
+.notes-prose > .np-first { margin-top: 0; padding-top: 0; border-top: 0; }
+.notes-prose h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+  margin: 2.5rem 0 0.5rem;
+}
+.notes-prose h4 { font-size: 1.0625rem; font-weight: 650; margin: 1.6em 0 0.4em; }
+.notes-prose [id] { scroll-margin-top: 1.5rem; }
+
+/* ---------- body ---------- */
+.notes-prose p,
+.notes-prose ul,
+.notes-prose ol { margin: 0 0 0.9em; }
+.notes-prose ul,
+.notes-prose ol { padding-inline-start: 1.4em; }
+.notes-prose ul { list-style: disc; }
+.notes-prose ol { list-style: decimal; }
+.notes-prose li { margin: 0.3em 0; padding-inline-start: 0.15em; }
+.notes-prose li::marker { color: var(--muted-foreground); }
+.notes-prose li > ul,
+.notes-prose li > ol { margin: 0.3em 0 0.4em; }
+.notes-prose strong { font-weight: 650; color: inherit; }
+.notes-prose em { font-style: italic; }
+.notes-prose a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms ease-out;
+}
+.notes-prose a:hover { text-decoration-color: currentColor; }
+.notes-prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+.notes-prose .cite {
+  font-size: 0.8em;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.notes-prose .repo-ref { color: inherit; }
+
+/* ---------- code ---------- */
+.notes-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--muted);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-feature-settings: normal;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.notes-prose pre {
+  font-family: var(--font-mono);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 1em 0 1.2em;
+  overflow-x: auto;
+  font-size: 0.9em;
+  line-height: 1.55;
+  tab-size: 4;
+}
+.notes-prose pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  border-radius: 0;
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+/* ---------- tables (row rules, zebra, label-style header, mono cells) ---------- */
+.notes-prose .table-wrap {
+  margin: 1.1em 0 1.3em;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.notes-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.notes-prose th,
+.notes-prose td {
+  padding: 7px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+.notes-prose tbody tr:last-child td { border-bottom: 0; }
+.notes-prose thead th {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  white-space: nowrap;
+}
+.notes-prose tbody tr:nth-child(even) { background: color-mix(in srgb, var(--muted) 50%, transparent); }
+.notes-prose td:first-child { font-weight: 600; }
+.notes-prose td code,
+.notes-prose th code { background: none; padding: 0; font-size: inherit; }
+.notes-prose td strong { font-weight: 700; }
+
+/* ---------- blockquote, details ---------- */
+.notes-prose blockquote {
+  margin: 1.2em 0;
+  padding: 2px 0 2px 16px;
+  border-inline-start: 3px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.95em;
+}
+.notes-prose blockquote p { margin: 0.35em 0; }
+.notes-prose details {
+  margin: 1.1em 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 0 16px;
+}
+.notes-prose details > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+  font-size: 0.95em;
+  list-style-position: inside;
+}
+.notes-prose details > summary::marker { color: var(--muted-foreground); }
+.notes-prose details[open] { padding-bottom: 12px; }
+.notes-prose details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.notes-prose details.sources {
+  margin-top: 4rem;
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.notes-prose details.sources > summary { font-weight: 500; color: var(--muted-foreground); }
+
+/* ---------- callouts: a 3px rule, a tint and a coloured label carry the meaning ---------- */
+.notes-prose .callout {
+  --c: var(--muted-foreground);
+  --c-rule: var(--border);
+  --c-bg: transparent;
+  margin: 1.1em 0 1.3em;
+  padding: 12px 16px 12px 16px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--c-rule);
+  background: var(--c-bg);
+}
+.notes-prose .callout--meaning { --c: var(--focus); --c-rule: var(--focus-border); --c-bg: var(--focus-bg); }
+.notes-prose .callout--exam { --c: var(--exam); --c-rule: var(--exam-border); --c-bg: var(--exam-bg); }
+.notes-prose .callout--trap { --c: var(--trap); --c-rule: var(--trap-border); --c-bg: var(--trap-bg); }
+.notes-prose .callout--aside { --c: var(--muted-foreground); --c-rule: var(--border); --c-bg: color-mix(in srgb, var(--muted) 45%, transparent); }
+.notes-prose .callout-label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem !important;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 650;
+  color: var(--c);
+  margin: 0 0 0.35em !important;
+}
+.notes-prose .callout-label .cite { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 1.05em; }
+.notes-prose .callout > :last-child { margin-bottom: 0; }
+.notes-prose .callout p:not(.callout-label),
+.notes-prose .callout li { font-size: 1.0625rem; }
+.notes-prose .callout .table-wrap { background: var(--card); }
+.notes-prose .callout pre { background: var(--card); }
+.notes-prose .callout.recipe ol > li::marker { font-weight: 650; color: var(--exam); }
+.notes-prose .callout.recipe > p:not(.callout-label) { margin-top: 1em; }
+.notes-prose .callout.recipe > p:not(.callout-label):first-of-type { margin-top: 0; }
+/* Two boxes deep at most: inside an answer, a callout keeps only its label. */
+.notes-prose details .callout { background: none; border: 0; padding: 0; }
+/* Revision bullets led by "Top traps" or "... recipe". */
+.notes-prose .callout-li {
+  --c: var(--muted-foreground);
+  list-style: none;
+  margin-inline-start: -1.4em;
+  padding: 6px 12px;
+  border-inline-start: 3px solid var(--c-rule);
+  background: var(--c-bg);
+  border-radius: 4px;
+}
+.notes-prose .callout-li--trap { --c: var(--trap); --c-rule: var(--trap-border); --c-bg: var(--trap-bg); }
+.notes-prose .callout-li--exam { --c: var(--exam); --c-rule: var(--exam-border); --c-bg: var(--exam-bg); }
+.notes-prose .callout-li > strong:first-child { color: var(--c); }
+
+/* ---------- hub additions ---------- */
+.notes-prose .topic-practice {
+  margin: -0.15rem 0 0.9rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.notes-prose .topic-practice a {
+  color: var(--muted-foreground);
+  text-decoration-color: var(--border);
+}
+.notes-prose .topic-practice a:hover { color: var(--foreground); text-decoration-color: currentColor; }
+
+.flash { animation: np-flash 1.2s ease-out; border-radius: 4px; }
+@keyframes np-flash {
+  from { background: var(--focus-mark); box-shadow: 0 0 0 6px var(--focus-mark); }
+  to { background: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; outline: 2px dashed var(--focus-border); outline-offset: 4px; }
+}
+
+/* ---------- print (revision sheets) ---------- */
+@media print {
+  [data-sidebar], [data-slot="sidebar-gap"], header, .np-noprint { display: none !important; }
+  .notes-prose { max-width: none; font-size: 11pt; }
+  .notes-prose .callout, .notes-prose .callout-li { break-inside: avoid; }
+  .notes-prose details { border: 0; padding: 0; }
+}
